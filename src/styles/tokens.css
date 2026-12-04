@@ -1,0 +1,67 @@
+/* EUPHARIA Design System Tokens (PRD Section 4) */
+:root {
+  /* Palette 1 — Purple Utama */
+  --deep-purple: #24113D;
+  --royal-purple: #593477;
+  --lavender: #9673C8;
+  --soft-lilac: #D6C5F0;
+  --off-white: #F5F0FA;
+
+  /* Palette 2 — Purple & Midnight Blue */
+  --midnight: #17152F;
+  --dark-violet: #30265E;
+  --iris: #6556A5;
+  --steel-blue: #7298C9;
+  --ice: #DCE6F5;
+
+  /* Palette 3 — Purple & Teal (Apothecaria / Clinical) */
+  --plum: #29143D;
+  --purple-teal: #68418A;
+  --teal: #49A9A1;
+  --mint: #A4D9D1;
+  --mist: #F0F7F5;
+
+  /* Palette 4 — Purple & Gold (Premium / Rewards / Alchemy Lab) */
+  --black-plum: #21132F;
+  --eggplant: #49285F;
+  --orchid: #8861A5;
+  --gold: #D6B66C;
+  --champagne: #F2E8D5;
+
+  /* Palette 5 — Purple & Pink (Dreamy / Friendly) */
+  --dark-purple: #301638;
+  --mauve: #744477;
+  --dusty-pink: #C18EBE;
+  --blush: #EBC9E2;
+  --pearl: #FAF1F8;
+
+  /* Kingdom Accents (Section 1.1 & 4.2) */
+  --alchemora-emerald: #2E9E76;
+  --alchemora-copper: #C87D55;
+  --biovale-sage: #7BA87E;
+  --microterra-cyan: #3CB8C8;
+  --microterra-blue: #467CE6;
+  --veridica-silver: #C5CEDB;
+
+  /* Semantic */
+  --success: #3EA882;
+  --success-bg: #E6F7F1;
+  --warning: #D6A14A;
+  --warning-bg: #FDF5E6;
+  --danger: #C95B7A;
+  --danger-bg: #FDECEF;
+
+  /* Typography */
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-body: 'Quicksand', 'Segoe UI', system-ui, sans-serif;
+
+  /* Radii & Shadows */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 10px 28px rgba(36, 17, 61, 0.14);
+  --shadow-card: 0 8px 20px rgba(89, 52, 119, 0.18);
+  --shadow-gold: 0 0 22px rgba(214, 182, 108, 0.55);
+  --shadow-deep: 0 16px 40px rgba(33, 19, 47, 0.42);
+}
