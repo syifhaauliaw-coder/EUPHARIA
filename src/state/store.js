@@ -1,4 +1,4 @@
-// Global State Store & Persistence (PRD Sections 3.2, 5.4, 9.2, 9.5, 9.6)
+// Store State Global & Penyimpanan Otomatis (Bahasa Indonesia, migrasi gender bersih)
 import { DEFAULT_APPEARANCE, findCatalogItem, getFreeItemIds } from '../data/catalog.js';
 import { getLevelMeta } from '../data/worlds.js';
 import { sound } from './sound.js';
@@ -14,6 +14,14 @@ function generatePlayerId() {
   return `EUPH-${num}-${suffix}`;
 }
 
+function normalizeSave(save) {
+  if (!save?.player) return save;
+  if (save.player.appearance?.gender !== 'feminine' && save.player.appearance?.gender !== 'masculine') {
+    save.player.appearance = { ...DEFAULT_APPEARANCE, ...(save.player.appearance || {}), gender: 'feminine' };
+  }
+  return save;
+}
+
 export function createFreshSave(isGuest = true, email = null) {
   return {
     player: {
@@ -24,7 +32,7 @@ export function createFreshSave(isGuest = true, email = null) {
       accountEmail: email,
       appearance: { ...DEFAULT_APPEARANCE },
       ownedItems: getFreeItemIds(),
-      coins: 0, // PRD Section 5.3: Saldo koin awal pemain baru adalah 0
+      coins: 0,
       xp: 0,
       level: 1,
     },
@@ -37,7 +45,7 @@ export function createFreshSave(isGuest = true, email = null) {
       },
       worlds: {
         apothecaria: { unlocked: true, completed: false },
-        alchemora: { unlocked: true, completed: false }, // Unlocked for MVP
+        alchemora: { unlocked: true, completed: false },
         biovale: { unlocked: false, completed: false },
         microterra: { unlocked: false, completed: false },
         veridica: { unlocked: false, completed: false },
@@ -62,7 +70,7 @@ export function xpRequiredForLevel(level) {
 class GameStore {
   constructor() {
     this.state = null;
-    this.route = 'landing'; // SCR-01 default
+    this.route = 'landing';
     this.routeParams = {};
     this.listeners = new Set();
     this._loadSession();
@@ -95,14 +103,14 @@ class GameStore {
       if (session?.type === 'account' && session.email) {
         const accounts = this._readAccounts();
         if (accounts[session.email]?.save) {
-          this.state = accounts[session.email].save;
+          this.state = normalizeSave(accounts[session.email].save);
           sound.setEnabled(this.state.settings?.soundEnabled ?? true);
           return;
         }
       }
       const guestRaw = localStorage.getItem(KEY_GUEST);
       if (guestRaw) {
-        this.state = JSON.parse(guestRaw);
+        this.state = normalizeSave(JSON.parse(guestRaw));
         sound.setEnabled(this.state.settings?.soundEnabled ?? true);
       }
     } catch {
@@ -136,13 +144,13 @@ class GameStore {
 
   navigate(route, params = {}) {
     sound.stopSpeech();
+    sound.stopAmbient();
     this.route = route;
     this.routeParams = params;
     window.scrollTo({ top: 0, behavior: 'instant' });
     this._emit();
   }
 
-  // SCR-02 Access Methods
   startAsGuest(forceNew = false) {
     if (!forceNew && this.state?.player?.isGuest && this.state.player.characterCreated) {
       this.navigate(this.state.progress.introSeen ? 'hub' : 'intro');
@@ -151,7 +159,7 @@ class GameStore {
     const existingGuest = !forceNew ? localStorage.getItem(KEY_GUEST) : null;
     if (existingGuest) {
       try {
-        const parsed = JSON.parse(existingGuest);
+        const parsed = normalizeSave(JSON.parse(existingGuest));
         if (parsed?.player?.characterCreated) {
           this.state = parsed;
           this.save(true);
@@ -171,11 +179,11 @@ class GameStore {
       return { ok: false, error: 'Masukkan alamat email yang valid.' };
     }
     if (!password || password.length < 4) {
-      return { ok: false, error: 'Password minimal 4 karakter.' };
+      return { ok: false, error: 'Kata sandi minimal 4 karakter.' };
     }
     const accounts = this._readAccounts();
     if (accounts[cleanEmail]) {
-      return { ok: false, error: 'Email sudah terdaftar. Silakan gunakan tab Login.' };
+      return { ok: false, error: 'Email sudah terdaftar. Silakan gunakan tab Masuk.' };
     }
     const fresh = createFreshSave(false, cleanEmail);
     accounts[cleanEmail] = { email: cleanEmail, password, save: fresh };
@@ -192,9 +200,9 @@ class GameStore {
     const accounts = this._readAccounts();
     const rec = accounts[cleanEmail];
     if (!rec || rec.password !== password) {
-      return { ok: false, error: 'Email atau password tidak cocok.' };
+      return { ok: false, error: 'Email atau kata sandi tidak cocok.' };
     }
-    this.state = rec.save;
+    this.state = normalizeSave(rec.save);
     sound.setEnabled(this.state.settings?.soundEnabled ?? true);
     localStorage.setItem(KEY_SESSION, JSON.stringify({ type: 'account', email: cleanEmail }));
     showToast(`Selamat datang kembali, ${this.state.player.name || 'Apprentice'}!`, 'success');
@@ -208,21 +216,20 @@ class GameStore {
     return { ok: true };
   }
 
-  // Link Guest progress to a persistent Account without losing progress (PRD Section 3.2 & 9.5)
   linkGuestToAccount(email, password) {
     if (!this.state || !this.state.player.isGuest) {
-      return { ok: false, error: 'Anda sudah menggunakan akun terdaftar.' };
+      return { ok: false, error: 'Kamu sudah menggunakan akun terdaftar.' };
     }
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !cleanEmail.includes('@')) {
       return { ok: false, error: 'Masukkan alamat email yang valid.' };
     }
     if (!password || password.length < 4) {
-      return { ok: false, error: 'Password minimal 4 karakter.' };
+      return { ok: false, error: 'Kata sandi minimal 4 karakter.' };
     }
     const accounts = this._readAccounts();
     if (accounts[cleanEmail]) {
-      return { ok: false, error: 'Email ini sudah terdaftar. Gunakan email lain untuk menautkan progres.' };
+      return { ok: false, error: 'Email ini sudah terdaftar. Gunakan email lain.' };
     }
     this.state.player.isGuest = false;
     this.state.player.accountEmail = cleanEmail;
@@ -232,7 +239,7 @@ class GameStore {
     localStorage.setItem(KEY_SESSION, JSON.stringify({ type: 'account', email: cleanEmail }));
     this.save(true);
     this._emit();
-    showToast('Progres Guest berhasil ditautkan ke Akun tanpa hilang! 🎉', 'success');
+    showToast('Progres Tamu berhasil ditautkan ke Akun tanpa hilang! 🎉', 'success');
     return { ok: true };
   }
 
@@ -242,7 +249,6 @@ class GameStore {
     this.navigate('landing');
   }
 
-  // Character & Wardrobe Methods
   isItemOwned(category, itemId) {
     const item = findCatalogItem(category, itemId);
     if (!item) return false;
@@ -256,7 +262,6 @@ class GameStore {
     this.state.player.name = name.trim();
     this.state.player.characterCreated = true;
     this.save(false);
-    // First time: go to Opening Intro (SCR-04)
     if (!this.state.progress.introSeen) {
       this.navigate('intro');
     } else {
@@ -275,32 +280,24 @@ class GameStore {
       return { ok: true, equipped: true };
     }
     if (this.state.player.coins < item.price) {
-      return { ok: false, error: `Koin belum cukup (butuh ${item.price} Eupharia Coins).` };
+      return { ok: false, error: `Koin belum cukup (butuh ${item.price} Koin Eupharia).` };
     }
     this.state.player.coins -= item.price;
     this.state.player.ownedItems.push(key);
     this.state.player.appearance[category] = itemId;
     sound.coin();
-    // Unlock wardrobe badge if first purchase
     if (!this.state.progress.badges.some((b) => b.id === 'fashion_apprentice')) {
       this.state.progress.badges.push({
         id: 'fashion_apprentice',
-        name: 'Wardrobe Collector',
+        name: 'Kolektor Busana',
         icon: '✨',
-        desc: 'Membuka item kustomisasi pertamamu menggunakan Eupharia Coins.',
+        desc: 'Membuka item kustomisasi pertamamu menggunakan Koin Eupharia.',
       });
     }
     this.save(true);
     this._emit();
     showToast(`Berhasil membuka & memakai ${item.label}! ✨`, 'success');
     return { ok: true, purchased: true };
-  }
-
-  updateAppearance(appearance) {
-    if (!this.state) return;
-    this.state.player.appearance = { ...appearance };
-    this.save(true);
-    this._emit();
   }
 
   markIntroSeen() {
@@ -323,7 +320,6 @@ class GameStore {
     this._emit();
   }
 
-  // SCR-11 Auto Update Progress & Rewards
   completeLevel(levelId, score, explanationData) {
     if (!this.state) return null;
     const id = String(levelId);
@@ -338,13 +334,11 @@ class GameStore {
     lvl.completedAt = new Date().toISOString();
     this.state.progress.levels[id] = lvl;
 
-    // Award rewards on first clear (or small bonus practice XP on replay)
     const gainedXp = isFirstClear ? meta.xp : 30;
     const gainedCoins = isFirstClear ? meta.coins : 5;
     this.state.player.xp += gainedXp;
     this.state.player.coins += gainedCoins;
 
-    // Level up loop
     let leveledUp = false;
     while (this.state.player.xp >= xpRequiredForLevel(this.state.player.level)) {
       this.state.player.xp -= xpRequiredForLevel(this.state.player.level);
@@ -352,25 +346,21 @@ class GameStore {
       leveledUp = true;
     }
 
-    // Story Item
     let gainedStoryItem = null;
     if (meta.storyItem && !this.state.progress.storyItems.some((s) => s.id === meta.storyItem.id)) {
       this.state.progress.storyItems.push(meta.storyItem);
       gainedStoryItem = meta.storyItem;
     }
 
-    // Codex Fragment
     const gainedFragments = isFirstClear ? meta.codexFragment || 1 : 0;
     this.state.progress.codexFragments = (this.state.progress.codexFragments || 0) + gainedFragments;
 
-    // Badge
     let gainedBadge = null;
     if (meta.badge && !this.state.progress.badges.some((b) => b.id === meta.badge.id)) {
       this.state.progress.badges.push(meta.badge);
       gainedBadge = meta.badge;
     }
 
-    // Codex Knowledge Entries
     const newCodex = [];
     if (explanationData?.codexEntries) {
       for (const entry of explanationData.codexEntries) {
@@ -381,7 +371,6 @@ class GameStore {
       }
     }
 
-    // Update World & Next Level status
     if (id === '1') {
       this.state.progress.worlds.apothecaria.completed = true;
       if (this.state.progress.levels['2']?.status === 'locked') {
@@ -413,7 +402,6 @@ class GameStore {
 
 export const store = new GameStore();
 
-// Floating Toast helper
 export function showToast(message, type = 'info') {
   const root = document.getElementById('toast-root');
   if (!root) return;

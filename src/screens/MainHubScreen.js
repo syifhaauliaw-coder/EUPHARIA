@@ -1,4 +1,4 @@
-// SCR-05: Main Hub — Eupharia Central (PRD Section 3.2 & PDF pages 2, 9)
+// SCR-05: Akademi Pusat Eupharia (Bahasa Indonesia Penuh, Visual Imersif)
 import { store } from '../state/store.js';
 import { sound } from '../state/sound.js';
 import { renderTopHud, bindTopHudEvents } from '../components/TopHud.js';
@@ -10,27 +10,26 @@ export function renderMainHubScreen(container) {
   const lv2Done = s?.progress?.levels?.['2']?.status === 'completed';
   const completedCount = (lv1Done ? 1 : 0) + (lv2Done ? 1 : 0);
   const nextQuestLabel = !lv1Done
-    ? 'Level 1: The Patient’s Puzzle (Apothecaria)'
+    ? 'Level 1 · Teka-Teki Pasien Mira (Apothecaria)'
     : !lv2Done
-    ? 'Level 2: The Incomplete Formula (Alchemora)'
-    : 'Semua Quest MVP Selesai — Lihat Ringkasan!';
+    ? 'Level 2 · Formula yang Hilang (Alchemora)'
+    : 'Lihat Ringkasan Petualangan';
 
   container.innerHTML = `
     <div class="screen-hub">
       ${renderTopHud({ activeRoute: 'hub' })}
 
       <main class="hub-main">
-        <!-- Isometric Fantasy Academy Hero Banner -->
         <section class="hub-hero-card">
-          <img src="./assets/images/hub_academy.jpg" alt="Eupharia Pharmaceutical Academy" class="hub-hero-bg" />
+          <img src="./assets/images/hub_academy.jpg" alt="Akademi Farmasi Eupharia" class="hub-hero-bg" />
           <div class="hub-hero-overlay">
             <div class="hub-welcome">
-              <span class="hub-realm-pill">✦ EUPHARIA CENTRAL · PHARMACEUTICAL ACADEMY</span>
+              <span class="hub-realm-pill">✦ AKADEMI PUSAT EUPHARIA ✦</span>
               <h2>Selamat Datang, ${s?.player?.name || 'Apprentice'}!</h2>
-              <p>The Pharmacrystal menantikan cahaya pengetahuan dari Lima Kerajaan. Lanjutkan petualanganmu sekarang.</p>
+              <p>The Pharmacrystal menantikan cahaya ilmu dari Lima Kerajaan. Langkah mana yang akan kau tempuh hari ini?</p>
 
               <div class="hub-progress-strip">
-                <span>Progres MVP: <strong>${completedCount} / 2 Level</strong></span>
+                <span>Cahaya Kerajaan Pulih: <strong>${completedCount} / 2</strong></span>
                 <div class="progress-track"><div class="progress-fill" style="width:${(completedCount / 2) * 100}%"></div></div>
               </div>
 
@@ -38,7 +37,7 @@ export function renderMainHubScreen(container) {
                 <button class="btn-gold btn-lg" id="hub-continue-btn">
                   ✦ ${nextQuestLabel} ▸
                 </button>
-                <button class="btn-primary" id="hub-worldmap-btn">🗺️ Buka World Map</button>
+                <button class="btn-primary" id="hub-worldmap-btn">🗺️ Jelajahi Peta Dunia</button>
               </div>
             </div>
 
@@ -48,62 +47,60 @@ export function renderMainHubScreen(container) {
                 <strong>Pip</strong>
                 <p>${
                   !lv1Done
-                    ? '"Aurelia di Apothecaria membutuhkan bantuan kita untuk kasus pasien pertama!"'
+                    ? '"Aurelia di Apothecaria membutuhkan bantuanmu memeriksa kasus pasien Mira!"'
                     : !lv2Done
-                    ? '"Jalur menuju Alchemora telah bersinar! Elara menunggu di laboratorium!"'
-                    : '"Luar biasa! Dua cahaya kerajaan telah pulih. Kunjungi Wardrobe untuk membelanjakan Eupharia Coins-mu!"'
+                    ? '"Jalur emas menuju Alchemora telah menyala! Elara menunggu di laboratorium!"'
+                    : '"Hebat! Dua cahaya kerajaan telah pulih. Kunjungi Lemari Busana untuk memakai Koin Eupharia-mu!"'
                 }</p>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- Fitur Utama Eupharia (PDF Page 9 Grid) -->
         <section class="hub-features-section">
           <div class="section-heading">
-            <h3>✦ Fitur Utama Eupharia</h3>
-            <span>Akses cepat ke seluruh sistem akademi & petualangan</span>
+            <h3>✦ Fasilitas Akademi Eupharia</h3>
           </div>
 
           <div class="hub-feature-grid">
             <button class="hub-feature-tile" data-hub-tile="world-map">
               <span class="tile-icon">🗺️</span>
-              <strong>World Map</strong>
-              <small>5 Kerajaan Eupharia</small>
+              <strong>Peta Dunia</strong>
+              <small>Lima Kerajaan</small>
             </button>
             <button class="hub-feature-tile" data-hub-tile="quest-board">
               <span class="tile-icon">📜</span>
-              <strong>Quest Board</strong>
-              <small>Level 1 & Level 2</small>
+              <strong>Papan Misi</strong>
+              <small>Level 1 & 2</small>
             </button>
             <button class="hub-feature-tile" data-hub-tile="inventory">
               <span class="tile-icon">🎒</span>
-              <strong>Inventory</strong>
-              <small>${s?.progress?.storyItems?.length || 0} Artifact</small>
+              <strong>Tas & Progres</strong>
+              <small>${s?.progress?.storyItems?.length || 0} Artefak</small>
             </button>
             <button class="hub-feature-tile" data-hub-tile="codex">
               <span class="tile-icon">📖</span>
-              <strong>Codex Library</strong>
-              <small>${s?.progress?.codex?.length || 0} Entri Ilmu</small>
+              <strong>Kodeks Farmasi</strong>
+              <small>${s?.progress?.codex?.length || 0} Catatan</small>
             </button>
             <button class="hub-feature-tile" data-hub-tile="achievements">
               <span class="tile-icon">🏆</span>
-              <strong>Achievement</strong>
-              <small>${s?.progress?.badges?.length || 0} Badge</small>
+              <strong>Pencapaian</strong>
+              <small>${s?.progress?.badges?.length || 0} Lencana</small>
             </button>
             <button class="hub-feature-tile" data-hub-tile="profile">
               <span class="tile-icon">👑</span>
-              <strong>Profile & Wardrobe</strong>
-              <small>🪙 ${s?.player?.coins || 0} Coins</small>
+              <strong>Lemari Busana</strong>
+              <small>🪙 ${s?.player?.coins || 0} Koin</small>
             </button>
             <button class="hub-feature-tile" data-hub-tile="replay-intro">
               <span class="tile-icon">🎬</span>
-              <strong>Opening Intro</strong>
-              <small>Putar Ulang 60 dtk</small>
+              <strong>Film Pembuka</strong>
+              <small>Putar Ulang</small>
             </button>
             <button class="hub-feature-tile" data-hub-tile="settings">
               <span class="tile-icon">⚙️</span>
-              <strong>Settings & Help</strong>
+              <strong>Pengaturan</strong>
               <small>Suara & Akun</small>
             </button>
           </div>

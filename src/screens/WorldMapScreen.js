@@ -1,4 +1,4 @@
-// SCR-06: World Map — Five Kingdoms + World 1 -> World 2 Animated Transition (PRD Sections 3.2, 4.2, 8.1)
+// SCR-06: Peta Dunia Lima Kerajaan dengan Ilustrasi Lingkungan Unik Tiap Kerajaan & Efek Interaksi (Bagian D)
 import { WORLDS, getWorldById } from '../data/worlds.js';
 import { LEVEL_2_CONTENT } from '../data/level2Content.js';
 import { store } from '../state/store.js';
@@ -23,16 +23,16 @@ export function renderWorldMapScreen(container, params = {}) {
         ${renderTopHud({ activeRoute: 'world-map' })}
 
         <main class="worldmap-layout">
+          <!-- Kiri: Peta Fantasi Interaktif -->
           <div class="map-canvas-panel">
             <div class="map-header-badge">
-              <span>🗺️ THE FIVE KINGDOMS OF EUPHARIA</span>
-              ${lv1Done ? `<span class="light-path-tag">✦ Jalur Cahaya ke Alchemora Terbuka!</span>` : ''}
+              <span>🗺️ PETA LIMA KERAJAAN EUPHARIA</span>
+              ${lv1Done ? `<span class="light-path-tag">✦ Jalur Cahaya ke Alchemora Menyala!</span>` : ''}
             </div>
 
             <div class="map-stage">
-              <img src="./assets/images/world_map.jpg" alt="World Map of Eupharia" class="map-bg-img" />
+              <img src="./assets/images/world_map.jpg" alt="Peta Dunia Eupharia" class="map-bg-img" />
 
-              <!-- Animated Golden Light Path from Apothecaria to Alchemora after Level 1 -->
               <svg class="map-paths-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
                 <path d="M 47 50 Q 60 32 74 24"
                       class="map-light-path ${lv1Done || isTransition ? 'is-glowing' : 'is-dim'}" />
@@ -48,55 +48,76 @@ export function renderWorldMapScreen(container, params = {}) {
                   <button class="map-pin ${selectedId === w.id ? 'is-selected' : ''} ${w.mvpUnlocked ? 'is-unlocked' : 'is-locked'} ${glowAlchemora ? 'is-glow-target' : ''}"
                           data-world="${w.id}"
                           style="left:${w.mapPos.x}%; top:${w.mapPos.y}%; --w-accent:${w.colors[1]};">
+                    <span class="pin-ripple"></span>
                     <span class="pin-orb">${done ? '✓' : w.mvpUnlocked ? w.icon : '🔒'}</span>
                     <span class="pin-label">
                       <strong>${w.name}</strong>
-                      <small>${w.domain}</small>
+                      <small>${w.domain.split(' ')[0]}</small>
                     </span>
                   </button>
                 `;
               }).join('')}
             </div>
+
+            <!-- Strip Kartu Visual Mini 5 Kerajaan -->
+            <div class="kingdom-thumb-strip">
+              ${WORLDS.map(
+                (w) => `
+                <button class="k-thumb ${selectedId === w.id ? 'is-selected' : ''} ${!w.mvpUnlocked ? 'is-locked' : ''}"
+                        data-world="${w.id}"
+                        style="--k-col:${w.colors[1]};">
+                  <img src="${w.envImg}" alt="${w.name}" />
+                  <span class="k-thumb-shade"></span>
+                  <span class="k-thumb-name">${w.mvpUnlocked ? w.icon : '🔒'} ${w.name}</span>
+                </button>
+              `
+              ).join('')}
+            </div>
           </div>
 
-          <!-- Right Pearl Info Panel (PRD Section 4.2: Pearl #FAF1F8, Orchid #8861A5 border) -->
-          <aside class="world-info-panel">
-            <div class="world-accent-bar" style="background:linear-gradient(90deg, ${selected.colors.join(', ')})"></div>
-            <div class="world-info-body">
-              <div class="world-status-row">
-                <span class="world-order">Kingdom ${selected.order} / 5</span>
-                ${
-                  isCompleted
-                    ? `<span class="status-pill pill-done">✓ Completed</span>`
-                    : isUnlocked
-                    ? `<span class="status-pill pill-open">✦ Unlocked</span>`
-                    : `<span class="status-pill pill-locked">🔒 Coming Soon</span>`
-                }
+          <!-- Kanan: Visual Lingkungan Kerajaan Terpilih (Visual Sebagai Elemen Utama!) -->
+          <aside class="world-showcase-panel fade-in-up" style="--w-c1:${selected.colors[0]}; --w-c2:${selected.colors[1]}; --w-c3:${selected.colors[2]};">
+            <div class="world-env-hero ${!isUnlocked ? 'is-locked-hero' : ''}">
+              <img src="${selected.envImg}" alt="Lingkungan Kerajaan ${selected.name}" class="world-env-img" />
+              <div class="world-env-overlay">
+                <div class="world-status-row">
+                  <span class="world-order-pill">Kerajaan ${selected.order} / 5</span>
+                  ${
+                    isCompleted
+                      ? `<span class="status-pill pill-done">✓ Selesai</span>`
+                      : isUnlocked
+                      ? `<span class="status-pill pill-open">✦ Terbuka</span>`
+                      : `<span class="status-pill pill-locked">🔒 Terkunci</span>`
+                  }
+                </div>
+                <div class="world-env-title-block">
+                  <h2>${selected.icon} ${selected.name}</h2>
+                  <span>${selected.domain}</span>
+                </div>
               </div>
+              ${
+                !isUnlocked
+                  ? `<div class="locked-mist-badge">🔒 Kerajaan Terkunci · Segera Hadir</div>`
+                  : ''
+              }
+            </div>
 
-              <h2 class="world-title">${selected.icon} ${selected.name}</h2>
-              <div class="world-domain-tag">Bidang Ilmu: <strong>${selected.domain}</strong></div>
+            <div class="world-info-body">
               <p class="world-tagline">"${selected.tagline}"</p>
               <p class="world-desc">${selected.description}</p>
 
               <div class="world-meta-box">
-                <div><strong>Palet Kerajaan:</strong> ${selected.accentLabel}</div>
-                <div><strong>Karakter Kunci:</strong> ${selected.npcs.join(', ')}</div>
+                <div><strong>Identitas Warna:</strong> ${selected.accentLabel}</div>
+                <div><strong>Tokoh:</strong> ${selected.characters.join(', ')}</div>
               </div>
-
-              ${
-                selected.id === 'alchemora' && !lv1Done
-                  ? `<div class="mvp-note-box">💡 Alchemora terbuka untuk pratinjau MVP. Selesaikan Level 1 di Apothecaria terlebih dahulu untuk membuka Quest Level 2!</div>`
-                  : ''
-              }
 
               <div class="world-info-actions">
                 ${
                   isUnlocked
-                    ? `<button class="btn-primary btn-lg" id="btn-enter-world">Enter World: ${selected.name} ▸</button>`
-                    : `<button class="btn-disabled btn-lg" disabled>🔒 Kerajaan Akan Dibuka pada Update Berikutnya</button>`
+                    ? `<button class="btn-gold btn-lg" id="btn-enter-world">Masuki ${selected.name} ▸</button>`
+                    : `<button class="btn-disabled btn-lg" disabled>🔒 Belum Terbuka</button>`
                 }
-                <button class="btn-secondary" id="btn-back-hub">← Kembali ke Eupharia Central</button>
+                <button class="btn-secondary" id="btn-back-hub">← Kembali ke Akademi</button>
               </div>
             </div>
           </aside>
@@ -110,7 +131,7 @@ export function renderWorldMapScreen(container, params = {}) {
 
     container.querySelectorAll('[data-world]').forEach((pin) => {
       pin.addEventListener('click', () => {
-        sound.click();
+        sound.sparkle();
         selectedId = pin.getAttribute('data-world');
         render();
       });

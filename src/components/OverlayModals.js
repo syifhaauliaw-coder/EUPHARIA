@@ -1,9 +1,9 @@
-// Global Overlay Modals: Inventory, Codex, Achievements, Profile & Wardrobe, Quest Board, Link Account, Settings, How to Play
-import { CATALOG_ITEMS, CUSTOMIZATION_CATEGORIES, findCatalogItem } from '../data/catalog.js';
+// Modal Global: Tas/Inventaris, Kodeks, Pencapaian, Profil & Lemari Busana (dengan Thumbnail Visual!), Papan Misi, Tautkan Akun, Pengaturan, Cara Bermain Singkat
+import { CATALOG_ITEMS, CUSTOMIZATION_CATEGORIES } from '../data/catalog.js';
 import { EDUCATIONAL_DISCLAIMER, LEVELS_META } from '../data/worlds.js';
 import { store, showToast, xpRequiredForLevel } from '../state/store.js';
 import { sound } from '../state/sound.js';
-import { renderAvatarSVG } from './AvatarRenderer.js';
+import { renderAvatarSVG, renderOptionThumbnailSVG } from './AvatarRenderer.js';
 
 let activeModalType = null;
 let wardrobeTab = 'hairStyle';
@@ -29,31 +29,31 @@ export function renderActiveModal() {
   let wide = false;
 
   if (activeModalType === 'inventory') {
-    title = '🎒 Inventory & Progress';
+    title = '🎒 Tas & Progres Petualangan';
     wide = true;
     bodyHtml = buildInventoryHtml();
   } else if (activeModalType === 'codex') {
-    title = '📖 Codex Library';
+    title = '📖 Perpustakaan Kodeks';
     wide = true;
     bodyHtml = buildCodexHtml();
   } else if (activeModalType === 'achievements') {
-    title = '🏆 Achievements & Badges';
+    title = '🏆 Pencapaian & Lencana';
     bodyHtml = buildAchievementsHtml();
   } else if (activeModalType === 'profile') {
-    title = '👑 Character Profile & Wardrobe';
+    title = '👑 Profil & Lemari Busana';
     wide = true;
     bodyHtml = buildProfileWardrobeHtml();
   } else if (activeModalType === 'quest-board') {
-    title = '📜 Quest Board';
+    title = '📜 Papan Misi Kerajaan';
     bodyHtml = buildQuestBoardHtml();
   } else if (activeModalType === 'link-account') {
-    title = '🔗 Link Guest Progress ke Akun';
+    title = '🔗 Tautkan Progres Tamu ke Akun';
     bodyHtml = buildLinkAccountHtml();
   } else if (activeModalType === 'settings') {
-    title = '⚙️ Settings';
+    title = '⚙️ Pengaturan';
     bodyHtml = buildSettingsHtml();
   } else if (activeModalType === 'help') {
-    title = '❓ How to Play — Eupharia';
+    title = '❓ Cara Bermain';
     bodyHtml = buildHelpHtml();
   }
 
@@ -85,40 +85,40 @@ export function renderActiveModal() {
 
 function buildInventoryHtml() {
   const s = store.state;
-  if (!s) return '<p>Mulai petualangan terlebih dahulu untuk membuka Inventory.</p>';
+  if (!s) return '<p>Mulai petualangan terlebih dahulu untuk membuka Tas.</p>';
   const p = s.player;
   const reqXp = xpRequiredForLevel(p.level);
   const xpPct = Math.min(100, Math.round((p.xp / reqXp) * 100));
 
   const items = [
-    ...s.progress.storyItems.map((it) => ({ ...it, category: 'Story Artifact' })),
+    ...s.progress.storyItems.map((it) => ({ ...it, category: 'Artefak Cerita' })),
     ...(s.progress.codexFragments > 0
       ? [
           {
             id: 'codex_fragment',
-            name: `Codex Fragment (×${s.progress.codexFragments})`,
+            name: `Pecahan Kodeks (×${s.progress.codexFragments})`,
             icon: '💠',
             rarity: 'rare',
-            category: 'Knowledge Shard',
-            desc: 'Pecahan kristal Grand Codex yang diperoleh setelah menyelesaikan quest di kerajaan Eupharia.',
+            category: 'Pecahan Pengetahuan',
+            desc: 'Fragmen kristal ilmu farmasi dari misi kerajaan yang berhasil dipulihkan.',
           },
         ]
       : []),
     {
       id: 'eupharia_coins_bag',
-      name: `Eupharia Coins (${p.coins})`,
+      name: `Koin Eupharia (${p.coins})`,
       icon: '🪙',
       rarity: 'common',
-      category: 'Currency',
-      desc: 'Mata uang resmi Eupharia untuk membuka gaya rambut, warna fantasi, kostum, dan aksesori di Wardrobe.',
+      category: 'Mata Uang',
+      desc: 'Digunakan di Lemari Busana untuk membuka gaya rambut, warna fantasi, busana, dan aksesori.',
     },
     {
       id: 'apprentice_notebook',
-      name: 'Apprentice Field Notebook',
+      name: 'Buku Catatan Apprentice',
       icon: '📒',
       rarity: 'common',
-      category: 'Key Item',
-      desc: 'Buku catatan ajaib yang otomatis merekam Case Notebook di Apothecaria dan Laboratory Notebook di Alchemora.',
+      category: 'Perlengkapan Utama',
+      desc: 'Merekam otomatis data klinis pasien di Apothecaria dan catatan laboratorium di Alchemora.',
     },
   ];
 
@@ -136,13 +136,13 @@ function buildInventoryHtml() {
             <span>${p.xp} / ${reqXp} XP</span>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${xpPct}%"></div></div>
-          <div class="inv-coin-row">🪙 ${p.coins} Eupharia Coins</div>
+          <div class="inv-coin-row">🪙 ${p.coins} Koin Eupharia</div>
         </div>
         <div class="inv-side-tabs">
-          <button class="inv-tab-btn active">🎒 Inventory</button>
-          <button class="inv-tab-btn" data-switch-modal="codex">📖 Codex (${s.progress.codex.length})</button>
-          <button class="inv-tab-btn" data-switch-modal="achievements">🏆 Achievements (${s.progress.badges.length})</button>
-          <button class="inv-tab-btn" data-switch-modal="profile">👑 Profile & Wardrobe</button>
+          <button class="inv-tab-btn active">🎒 Tas</button>
+          <button class="inv-tab-btn" data-switch-modal="codex">📖 Kodeks (${s.progress.codex.length})</button>
+          <button class="inv-tab-btn" data-switch-modal="achievements">🏆 Pencapaian (${s.progress.badges.length})</button>
+          <button class="inv-tab-btn" data-switch-modal="profile">👑 Profil & Busana</button>
         </div>
       </div>
 
@@ -178,8 +178,8 @@ function buildCodexHtml() {
     return `
       <div class="empty-state">
         <div class="empty-icon">📖</div>
-        <h4>Codex Library Masih Kosong</h4>
-        <p>Selesaikan Level 1 (Apothecaria) dan Level 2 (Alchemora) untuk membuka entri pengetahuan Therapeutics & Formulation di sini.</p>
+        <h4>Perpustakaan Kodeks Masih Kosong</h4>
+        <p>Selesaikan misi di Apothecaria dan Alchemora untuk membuka catatan ilmu Terapeutika & Formulasi.</p>
       </div>
     `;
   }
@@ -207,9 +207,9 @@ function buildCodexHtml() {
 function buildAchievementsHtml() {
   const earned = store.state?.progress?.badges || [];
   const allPossible = [
-    { id: 'healer_initiate', name: 'Therapeutics Initiate', icon: '🌿', desc: 'Menyelesaikan Level 1: The Patient’s Puzzle di Apothecaria.' },
-    { id: 'formula_restorer', name: 'Formula Restorer', icon: '⚗️', desc: 'Menyelesaikan Level 2: The Incomplete Formula di Alchemora.' },
-    { id: 'fashion_apprentice', name: 'Wardrobe Collector', icon: '✨', desc: 'Membuka item kustomisasi pertamamu menggunakan Eupharia Coins.' },
+    { id: 'healer_initiate', name: 'Perintis Terapeutika', icon: '🌿', desc: 'Menyelesaikan Level 1: Teka-Teki Pasien Mira di Apothecaria.' },
+    { id: 'formula_restorer', name: 'Pemulih Formula', icon: '⚗️', desc: 'Menyelesaikan Level 2: Formula yang Hilang di Alchemora.' },
+    { id: 'fashion_apprentice', name: 'Kolektor Busana', icon: '✨', desc: 'Membuka item kustomisasi pertamamu menggunakan Koin Eupharia.' },
   ];
 
   return `
@@ -224,7 +224,7 @@ function buildAchievementsHtml() {
                 <h4>${b.name}</h4>
                 <p>${b.desc}</p>
               </div>
-              <span class="ach-status">${has ? 'Unlocked' : 'Locked'}</span>
+              <span class="ach-status">${has ? 'Terbuka' : 'Terkunci'}</span>
             </div>
           `;
         })
@@ -235,7 +235,7 @@ function buildAchievementsHtml() {
 
 function buildProfileWardrobeHtml() {
   const s = store.state;
-  if (!s) return '<p>Silakan buat karakter terlebih dahulu.</p>';
+  if (!s) return '<p>Buat karaktermu terlebih dahulu.</p>';
   const p = s.player;
   const items = CATALOG_ITEMS[wardrobeTab] || [];
 
@@ -245,11 +245,11 @@ function buildProfileWardrobeHtml() {
         <div class="wardrobe-preview">${renderAvatarSVG(p.appearance, 'full')}</div>
         <div class="wardrobe-identity">
           <h4>${p.name}</h4>
-          <div class="player-id-badge">Player ID: <strong>${p.id}</strong></div>
-          <div class="wardrobe-coins">🪙 Saldo: <strong>${p.coins} Eupharia Coins</strong></div>
+          <div class="player-id-badge">ID Pemain: <strong>${p.id}</strong></div>
+          <div class="wardrobe-coins">🪙 Saldo: <strong>${p.coins} Koin</strong></div>
           ${
             p.isGuest
-              ? `<button class="btn-secondary btn-sm" data-switch-modal="link-account">🔗 Tautkan Guest ke Akun</button>`
+              ? `<button class="btn-secondary btn-sm" data-switch-modal="link-account">🔗 Tautkan ke Akun</button>`
               : `<div class="account-email-tag">📧 ${p.accountEmail}</div>`
           }
         </div>
@@ -272,17 +272,13 @@ function buildProfileWardrobeHtml() {
               return `
                 <button class="wardrobe-item ${equipped ? 'is-equipped' : ''} ${!owned ? 'is-locked' : ''}"
                         data-wardrobe-buy="${item.category}|${item.id}">
-                  ${
-                    item.color
-                      ? `<span class="color-swatch" style="background:${item.color}"></span>`
-                      : `<span class="item-emblem">${item.icon || '✦'}</span>`
-                  }
+                  <div class="option-thumb-wrap">${renderOptionThumbnailSVG(item.category, item.id, p.appearance)}</div>
                   <span class="item-label">${item.label}</span>
                   ${
                     equipped
                       ? `<span class="item-tag tag-equipped">Dipakai</span>`
                       : owned
-                      ? `<span class="item-tag tag-owned">Milikmu</span>`
+                      ? `<span class="item-tag tag-owned">Dimiliki</span>`
                       : `<span class="item-tag ${canAfford ? 'tag-buyable' : 'tag-locked'}">🔒 ${item.price} 🪙</span>`
                   }
                 </button>
@@ -290,7 +286,6 @@ function buildProfileWardrobeHtml() {
             })
             .join('')}
         </div>
-        <p class="wardrobe-tip">💡 Selesaikan Level 1 (+20 Coins) dan Level 2 (+30 Coins) untuk membuka item Wardrobe langka!</p>
       </div>
     </div>
   `;
@@ -308,10 +303,10 @@ function buildQuestBoardHtml() {
             <div>
               <div class="qb-meta">Level ${lvl.number} · ${lvl.domain} · ${lvl.difficulty}</div>
               <h4>${lvl.title}</h4>
-              <p>${lvl.type} — Reward: +${lvl.xp} XP, +${lvl.coins} Coins, ${lvl.storyItem.name}</p>
+              <p>${lvl.type} — Hadiah: +${lvl.xp} XP, +${lvl.coins} Koin, ${lvl.storyItem.name}</p>
             </div>
             <button class="${canPlay ? 'btn-primary' : 'btn-disabled'}" data-launch-level="${lvl.id}" ${!canPlay ? 'disabled' : ''}>
-              ${st === 'completed' ? 'Mainkan Ulang' : st === 'available' ? 'Mulai Quest ▸' : '🔒 Selesaikan Lv.1'}
+              ${st === 'completed' ? 'Mainkan Ulang' : st === 'available' ? 'Mulai Misi ▸' : '🔒 Selesaikan Lv.1'}
             </button>
           </div>
         `;
@@ -322,19 +317,19 @@ function buildQuestBoardHtml() {
 
 function buildLinkAccountHtml() {
   if (!store.state?.player?.isGuest) {
-    return `<p>Akun Anda sudah terhubung dengan <strong>${store.state?.player?.accountEmail}</strong>.</p>`;
+    return `<p>Akunmu sudah terhubung dengan <strong>${store.state?.player?.accountEmail}</strong>.</p>`;
   }
   return `
     <div class="link-account-box">
       <div class="guest-warning-banner">
-        ⚠ Saat ini Anda bermain sebagai <strong>Guest</strong>. Progres hanya tersimpan di browser perangkat ini dan dapat hilang jika cache browser dihapus.
+        ⚠ Saat ini kamu bermain sebagai <strong>Tamu</strong>. Progres hanya tersimpan di peramban ini.
       </div>
-      <p>Buat akun baru di bawah ini untuk <strong>memindahkan seluruh progres Guest</strong> (Level, XP, Koin, Appearance, Codex, dan Badge) tanpa mengulang dari awal!</p>
+      <p>Buat akun baru di bawah ini untuk memindahkan seluruh progres Tamu tanpa mengulang.</p>
       <form id="link-account-form" class="auth-form">
         <label>Email Akun Baru
           <input type="email" id="link-email" required placeholder="apprentice@eupharia.edu" />
         </label>
-        <label>Password (min. 4 karakter)
+        <label>Kata Sandi (min. 4 karakter)
           <input type="password" id="link-pass" required minlength="4" placeholder="••••••••" />
         </label>
         <div id="link-error" class="form-error"></div>
@@ -353,43 +348,43 @@ function buildSettingsHtml() {
     <div class="settings-list">
       <div class="setting-row">
         <div>
-          <strong>Efek Suara & Musik Ringan</strong>
-          <p>Suara tombol, penemuan clue, dan selebrasi quest.</p>
+          <strong>Musik & Efek Suara</strong>
+          <p>Suara tombol, penemuan berkas, dan musik pembuka.</p>
         </div>
-        <button class="btn-secondary btn-sm" id="toggle-sound-btn">${soundOn ? '🔊 Aktif' : '🔇 Nonaktif'}</button>
+        <button class="btn-secondary btn-sm" id="toggle-sound-btn">${soundOn ? '🔊 Aktif' : '🔇 Senyap'}</button>
       </div>
       <div class="setting-row">
         <div>
-          <strong>Narasi Voice-Over Opening Intro</strong>
-          <p>Membacakan narasi bahasa Inggris saat Opening Video diputar.</p>
+          <strong>Narasi Suara Pembuka</strong>
+          <p>Membacakan narasi selama film pembuka diputar.</p>
         </div>
-        <button class="btn-secondary btn-sm" id="toggle-vo-btn">${voOn ? '🎙 Aktif' : '🔇 Nonaktif'}</button>
+        <button class="btn-secondary btn-sm" id="toggle-vo-btn">${voOn ? '🎙 Aktif' : '🔇 Senyap'}</button>
       </div>
       ${
         s
           ? `
         <div class="setting-row">
           <div>
-            <strong>Opening Cinematic (60 Detik)</strong>
-            <p>Putar ulang video pengenalan Lima Kerajaan Eupharia kapan saja.</p>
+            <strong>Film Pembuka Eupharia</strong>
+            <p>Putar ulang kisah Lima Kerajaan kapan saja.</p>
           </div>
-          <button class="btn-primary btn-sm" id="replay-intro-btn">🎬 Putar Ulang Intro</button>
+          <button class="btn-primary btn-sm" id="replay-intro-btn">🎬 Putar Ulang</button>
         </div>
         ${
           s.player.isGuest
             ? `<div class="setting-row">
                 <div>
-                  <strong>Mode Guest</strong>
-                  <p>Tautkan progres browser Anda ke akun agar aman.</p>
+                  <strong>Mode Tamu</strong>
+                  <p>Simpan progres permanen ke akunmu.</p>
                 </div>
-                <button class="btn-gold btn-sm" data-switch-modal="link-account">🔗 Link Account</button>
+                <button class="btn-gold btn-sm" data-switch-modal="link-account">🔗 Tautkan Akun</button>
               </div>`
             : `<div class="setting-row">
                 <div>
                   <strong>Akun Aktif</strong>
                   <p>${s.player.accountEmail} (${s.player.id})</p>
                 </div>
-                <button class="btn-danger btn-sm" id="logout-btn">Keluar Akun</button>
+                <button class="btn-danger btn-sm" id="logout-btn">Keluar</button>
               </div>`
         }
       `
@@ -399,20 +394,33 @@ function buildSettingsHtml() {
   `;
 }
 
+// Bagian A.2: Cara Bermain singkat, langsung, mudah dipahami (4 kartu ringkas)
 function buildHelpHtml() {
   return `
-    <div class="help-content">
-      <h4>Cara Bermain EUPHARIA</h4>
-      <ol>
-        <li><strong>Buat Apprentice:</strong> Kustomisasi tampilan karaktermu di <em>Create Your Apprentice</em> dan pilih nama (maks. 20 huruf/angka).</li>
-        <li><strong>Jelajahi Lima Kerajaan:</strong> Pada versi MVP ini, <strong>Apothecaria (Therapeutics)</strong> dan <strong>Alchemora (Formulation)</strong> siap dimainkan, sementara Biovale, Microterra, dan Veridica dapat dilihat pratinjaunya.</li>
-        <li><strong>Eksplorasi Top-Down RPG:</strong> Gerakkan karakter dengan tombol <strong>WASD / Panah</strong>, <strong>D-Pad</strong> di layar, atau cukup klik langsung lokasi bertanda bintang emas!</li>
-        <li><strong>Kumpulkan Clue & Pecahkan Puzzle:</strong> Buka <em>Case Notebook</em> (Level 1) dan <em>Laboratory Notebook</em> (Level 2). Jawaban salah tidak mengulang level—gunakan <strong>Hint dari Pip</strong> lalu coba lagi!</li>
-        <li><strong>Kumpulkan XP & Eupharia Coins:</strong> Naikkan level, lengkapi Codex Library, dan belanjakan Eupharia Coins di <strong>Profile / Wardrobe</strong>.</li>
-      </ol>
-      <div class="disclaimer-strip">
-        <strong>Catatan Edukasi:</strong> ${EDUCATIONAL_DISCLAIMER}
+    <div class="help-simple-grid">
+      <div class="help-step-card">
+        <span class="help-num">1</span>
+        <strong>Rancang Karakter</strong>
+        <p>Pilih tampilan dan nama Apprentice milikmu.</p>
       </div>
+      <div class="help-step-card">
+        <span class="help-num">2</span>
+        <strong>Jelajahi Kerajaan</strong>
+        <p>Gerakkan karakter dengan klik, WASD, atau D-Pad untuk memeriksa ruangan dan bicara dengan tokoh.</p>
+      </div>
+      <div class="help-step-card">
+        <span class="help-num">3</span>
+        <strong>Telaah & Jawab Kasus</strong>
+        <p>Kumpulkan berkas, pahami pertanyaan terlebih dahulu, lalu pilih jawaban terbaik. Salah menjawab berarti mengulang kasus dari awal.</p>
+      </div>
+      <div class="help-step-card">
+        <span class="help-num">4</span>
+        <strong>Pulihkan Pharmacrystal</strong>
+        <p>Raih XP, Koin Eupharia untuk Lemari Busana, dan lengkapi Kodeks Farmasi.</p>
+      </div>
+    </div>
+    <div class="disclaimer-strip">
+      <strong>Catatan Edukasi:</strong> ${EDUCATIONAL_DISCLAIMER}
     </div>
   `;
 }

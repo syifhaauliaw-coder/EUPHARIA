@@ -1,31 +1,24 @@
-// Playable Top-Down 2D RPG Explorer (PRD Section 3.2, 4.3, 7 & 8)
-// Features: Keyboard (WASD/Arrows), On-Screen D-Pad, Click-to-Move, Mini-Map, Pip Follower, Gold Quest Beacons, Proximity Interact.
-import { findCatalogItem } from '../data/catalog.js';
+// Eksplorasi Dunia RPG 2D dengan Lingkungan Visual Nyata & Avatar Konsisten (Bagian B.6 & G)
 import { store } from '../state/store.js';
 import { sound } from '../state/sound.js';
+import { renderAvatarSVG } from './AvatarRenderer.js';
 
-/**
- * Mounts an interactive top-down 2D RPG map.
- * Returns a cleanup function to detach keyboard listeners & animation frames.
- */
 export function mountTopDownExplorer(container, config) {
   const {
-    theme = 'apothecaria', // 'apothecaria' | 'clinic' | 'alchemora' | 'lab'
+    theme = 'apothecaria',
+    bgImage = './assets/images/world_apothecaria.jpg',
     title = 'Apothecaria',
-    questObjective = 'Talk to Aurelia at Royal Apothecary',
+    questObjective = 'Hampiri Apotek Kerajaan',
     startPos = { x: 50, y: 80 },
-    hotspots = [], // { id, label, x, y, icon, actionLabel, completed, active, onInteract }
-    decor = [], // { label, x, y, w, h, kind, icon }
+    hotspots = [],
+    decor = [],
   } = config;
 
   const appearance = store.state?.player?.appearance || {};
-  const hairCol = findCatalogItem('hairColor', appearance.hairColor)?.color || '#6E4534';
-  const outfitCol = findCatalogItem('outfit', appearance.outfit)?.primary || '#593477';
-  const skinCol = findCatalogItem('skinTone', appearance.skinTone)?.color || '#FDE7D6';
 
   let px = startPos.x;
   let py = startPos.y;
-  let pipX = Math.max(8, startPos.x - 6);
+  let pipX = Math.max(8, startPos.x - 7);
   let pipY = Math.min(92, startPos.y + 4);
   let targetPos = null;
   let activeKeys = new Set();
@@ -39,18 +32,21 @@ export function mountTopDownExplorer(container, config) {
         <div class="explorer-location-pill">📍 ${title}</div>
         <div class="explorer-quest-pill">
           <span class="quest-star">★</span>
-          <span><strong>Main Quest:</strong> ${questObjective}</span>
+          <span><strong>Misi:</strong> ${questObjective}</span>
         </div>
       </div>
 
-      <div class="explorer-viewport" id="exp-viewport" title="Klik area mana saja untuk berjalan atau gunakan WASD / D-Pad">
+      <div class="explorer-viewport" id="exp-viewport" title="Klik lokasi untuk berjalan atau gunakan WASD / Panah / D-Pad">
+        <div class="explorer-env-bg" style="background-image:url('${bgImage}')"></div>
+        <div class="explorer-env-scrim"></div>
         <div class="explorer-ground-grid"></div>
+
         <div class="explorer-decor-layer">
           ${decor
             .map(
               (d) => `
             <div class="exp-decor exp-decor-${d.kind || 'building'}"
-                 style="left:${d.x}%; top:${d.y}%; width:${d.w || 18}%; height:${d.h || 20}%;">
+                 style="left:${d.x}%; top:${d.y}%; width:${d.w || 18}%; height:${d.h || 16}%;">
               <span class="exp-decor-icon">${d.icon || ''}</span>
               ${d.label ? `<span class="exp-decor-label">${d.label}</span>` : ''}
             </div>
@@ -75,22 +71,22 @@ export function mountTopDownExplorer(container, config) {
             .join('')}
         </div>
 
-        <!-- Pip Follower Sprite -->
+        <!-- Sahabat Pip Mengikuti -->
         <div class="exp-pip" id="exp-pip" style="left:${pipX}%; top:${pipY}%;">
           <img src="./assets/images/pip_portrait.jpg" alt="Pip" />
         </div>
 
-        <!-- Player Apprentice Sprite -->
+        <!-- Token Avatar Pemain Konsisten dengan Kustomisasi -->
         <div class="exp-player" id="exp-player" style="left:${px}%; top:${py}%;">
-          <div class="exp-sprite-body" style="background:${outfitCol};">
-            <div class="exp-sprite-head" style="background:${skinCol}; border-top: 8px solid ${hairCol};"></div>
+          <div class="exp-avatar-token">
+            ${renderAvatarSVG(appearance, 'portrait')}
           </div>
           <span class="exp-player-name">${store.state?.player?.name || 'Apprentice'}</span>
         </div>
 
-        <!-- Mini-Map -->
+        <!-- Peta Mini -->
         <div class="exp-minimap">
-          <div class="minimap-title">Mini-Map</div>
+          <div class="minimap-title">Peta Mini</div>
           <div class="minimap-canvas">
             ${hotspots
               .map(
@@ -102,9 +98,9 @@ export function mountTopDownExplorer(container, config) {
           </div>
         </div>
 
-        <!-- Controls Bottom Bar -->
+        <!-- Kendali Bawah -->
         <div class="exp-controls">
-          <div class="dpad" aria-label="D-pad movement">
+          <div class="dpad" aria-label="Tombol arah">
             <button class="dpad-btn dpad-up" data-dir="up" aria-label="Atas">▲</button>
             <button class="dpad-btn dpad-left" data-dir="left" aria-label="Kiri">◀</button>
             <span class="dpad-center">✦</span>
@@ -113,7 +109,7 @@ export function mountTopDownExplorer(container, config) {
           </div>
 
           <div class="exp-interact-slot" id="exp-interact-slot">
-            <span class="exp-move-tip">Gerakkan karakter dengan WASD / Panah / D-Pad atau klik lokasi target</span>
+            <span class="exp-move-tip">Klik lokasi bercahaya atau gerakkan karakter dengan WASD / D-Pad</span>
           </div>
         </div>
       </div>
@@ -126,7 +122,6 @@ export function mountTopDownExplorer(container, config) {
   const interactSlot = container.querySelector('#exp-interact-slot');
   const viewportEl = container.querySelector('#exp-viewport');
 
-  // Click hotspot directly to walk & trigger
   container.querySelectorAll('[data-hotspot-id]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -143,7 +138,6 @@ export function mountTopDownExplorer(container, config) {
     });
   });
 
-  // Click anywhere on viewport to walk there
   viewportEl.addEventListener('click', (e) => {
     if (e.target.closest('.exp-controls') || e.target.closest('.exp-minimap')) return;
     const rect = viewportEl.getBoundingClientRect();
@@ -152,7 +146,6 @@ export function mountTopDownExplorer(container, config) {
     targetPos = { x, y, autoInteract: null };
   });
 
-  // D-Pad pointer events
   container.querySelectorAll('[data-dir]').forEach((btn) => {
     const dir = btn.getAttribute('data-dir');
     const start = (e) => {
@@ -194,7 +187,7 @@ export function mountTopDownExplorer(container, config) {
   let lastRenderedNearbyId = null;
 
   function tick() {
-    const speed = 0.65;
+    const speed = 0.68;
     let dx = 0;
     let dy = 0;
 
@@ -210,21 +203,18 @@ export function mountTopDownExplorer(container, config) {
       if (dist < 1.2) {
         const autoHs = targetPos.autoInteract;
         targetPos = null;
-        if (autoHs) {
-          autoHs.onInteract?.();
-        }
+        if (autoHs) autoHs.onInteract?.();
       } else {
-        dx = (tx / dist) * (speed * 1.15);
-        dy = (ty / dist) * (speed * 1.15);
+        dx = (tx / dist) * (speed * 1.18);
+        dy = (ty / dist) * (speed * 1.18);
       }
     }
 
     px = Math.max(6, Math.min(94, px + dx));
     py = Math.max(14, Math.min(88, py + dy));
 
-    // Smooth Pip follow
-    const desiredPipX = Math.max(5, px - 5.5);
-    const desiredPipY = Math.min(90, py + 2.5);
+    const desiredPipX = Math.max(5, px - 6);
+    const desiredPipY = Math.min(90, py + 3);
     pipX += (desiredPipX - pipX) * 0.08;
     pipY += (desiredPipY - pipY) * 0.08;
 
@@ -242,7 +232,6 @@ export function mountTopDownExplorer(container, config) {
       mmPlayerEl.style.top = `${py}%`;
     }
 
-    // Check closest hotspot
     let closest = null;
     let minD = 16;
     for (const h of hotspots) {
@@ -269,7 +258,7 @@ export function mountTopDownExplorer(container, config) {
           nearbyHotspot.onInteract?.();
         });
       } else {
-        interactSlot.innerHTML = `<span class="exp-move-tip">Dekati penanda emas atau klik objek untuk berinteraksi</span>`;
+        interactSlot.innerHTML = `<span class="exp-move-tip">Dekati penanda emas atau klik lokasi untuk berinteraksi</span>`;
       }
     }
 

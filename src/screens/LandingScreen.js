@@ -1,4 +1,4 @@
-// SCR-01: Landing Page (PRD Sections 3.2 & 4.2)
+// SCR-01: Halaman Pembuka — Logo EUPHARIA Tepat di Tengah, Bahasa Indonesia, Tagline Inggris (Bagian A)
 import { store } from '../state/store.js';
 import { sound } from '../state/sound.js';
 import { openModal } from '../components/OverlayModals.js';
@@ -15,50 +15,38 @@ export function renderLandingScreen(container) {
         <span class="star s4">✧</span><span class="star s5">✦</span><span class="star s6">✧</span>
       </div>
 
-      <div class="landing-content">
-        <div class="landing-left">
-          <div class="landing-companion-card">
-            <img src="./assets/images/pip_portrait.jpg" alt="Pip Knowledge Companion" class="landing-pip-img" />
-            <div class="landing-pip-bubble">
-              "Selamat datang di Eupharia! Lima kerajaan ilmu farmasi menantimu ✨"
-            </div>
-          </div>
+      <div class="landing-center-stage">
+        <div class="logo-emblem-center">
+          <span class="logo-subtag">✦ WHERE PHARMACY MEETS PLAY ✦</span>
+          <h1 class="logo-title">EUPHARIA</h1>
+          <p class="logo-tagline">Unveiling the Adventure Behind Pharmacy</p>
         </div>
 
-        <div class="landing-right">
-          <div class="logo-emblem">
-            <span class="logo-subtag">✦ WHERE PHARMACY MEETS PLAY ✦</span>
-            <h1 class="logo-title">EUPHARIA</h1>
-            <p class="logo-tagline">Unveiling the Adventure Behind Pharmacy</p>
-          </div>
+        <div class="landing-center-actions">
+          ${
+            hasSave
+              ? `<button class="btn-continue-hero" id="btn-continue">
+                  <span>✦ Lanjutkan Petualangan</span>
+                  <small>${store.state.player.name} · Lv.${store.state.player.level}</small>
+                </button>`
+              : ''
+          }
+          <button class="btn-start-hero" id="btn-start">
+            Mulai Petualangan ▸
+          </button>
 
-          <div class="landing-actions">
-            ${
-              hasSave
-                ? `<button class="btn-continue-hero" id="btn-continue">
-                    <span>✦ Continue Adventure</span>
-                    <small>${store.state.player.name} · Lv.${store.state.player.level}</small>
-                  </button>`
-                : ''
-            }
-            <button class="btn-start-hero" id="btn-start">
-              Start Adventure ▸
-            </button>
-
-            <div class="landing-secondary-row">
-              <button class="btn-landing-soft" id="btn-how">❓ How to Play</button>
-              <button class="btn-landing-soft" id="btn-login">🔑 Login</button>
-            </div>
-            <div class="landing-secondary-row">
-              <button class="btn-landing-soft" id="btn-codex">📖 Codex</button>
-              <button class="btn-landing-soft" id="btn-settings">⚙️ Settings</button>
-            </div>
-          </div>
-
-          <div class="landing-mvp-pill">
-            MVP Build · World 1 Apothecaria & World 2 Alchemora
+          <div class="landing-pill-row">
+            <button class="btn-landing-soft" id="btn-how">❓ Cara Bermain</button>
+            <button class="btn-landing-soft" id="btn-login">🔑 Masuk</button>
+            <button class="btn-landing-soft" id="btn-codex">📖 Kodeks</button>
+            <button class="btn-landing-soft" id="btn-settings">⚙️ Pengaturan</button>
           </div>
         </div>
+      </div>
+
+      <div class="landing-pip-float">
+        <img src="./assets/images/pip_portrait.jpg" alt="Pip" />
+        <span>"Lima kerajaan farmasi menanti langkah pertamamu ✨"</span>
       </div>
     </div>
   `;

@@ -1,4 +1,4 @@
-// SCR-07: World Lobby & SCR-08: Level Selection (PRD Sections 3.2 & 9.1)
+// SCR-07 & SCR-08: Lobi Kerajaan dengan Lingkungan Visual Nyata & Pilihan Level (Bahasa Indonesia)
 import { getAllLevelsPreview, getWorldById } from '../data/worlds.js';
 import { store, showToast } from '../state/store.js';
 import { sound } from '../state/sound.js';
@@ -6,7 +6,7 @@ import { renderTopHud, bindTopHudEvents } from '../components/TopHud.js';
 
 export function renderWorldLobbyScreen(container, params = {}) {
   const world = getWorldById(params.worldId || 'apothecaria');
-  let activeTab = 'lobby'; // 'lobby' | 'levels'
+  let activeTab = 'lobby';
   let levelRangeStart = 1;
 
   function render() {
@@ -27,37 +27,40 @@ export function renderWorldLobbyScreen(container, params = {}) {
         ${renderTopHud({ activeRoute: 'world-lobby' })}
 
         <main class="lobby-main">
-          <div class="lobby-banner">
-            <div>
-              <button class="back-link-light" id="lobby-back-map">← Kembali ke World Map</button>
-              <h2>${world.icon} ${world.name} — <small>${world.domain}</small></h2>
-              <p>${world.description}</p>
-            </div>
-            <div class="lobby-status-card">
-              <div class="lobby-prog-row">
-                <span>Progres Kerajaan</span>
-                <strong>${worldDone ? '100% Selesai' : 'Quest Aktif'}</strong>
+          <div class="lobby-banner-visual">
+            <img src="${world.envImg}" alt="Kerajaan ${world.name}" class="lobby-banner-bg" />
+            <div class="lobby-banner-overlay">
+              <div>
+                <button class="back-link-light" id="lobby-back-map">← Kembali ke Peta Dunia</button>
+                <h2>${world.icon} ${world.name} — <small>${world.domain}</small></h2>
+                <p>${world.description}</p>
               </div>
-              <div class="progress-track"><div class="progress-fill" style="width:${worldDone ? 100 : 15}%"></div></div>
-              <button class="${canStartPrimary ? 'btn-gold' : 'btn-disabled'}" id="btn-launch-primary" ${!canStartPrimary ? 'disabled' : ''}>
-                ${
-                  primaryLevelId === '1'
-                    ? lv1Done
-                      ? '✦ Mainkan Ulang Level 1'
-                      : '✦ Mulai Level 1: The Patient’s Puzzle ▸'
-                    : canStartPrimary
-                    ? lv2Done
-                      ? '✦ Mainkan Ulang Level 2'
-                      : '✦ Mulai Level 2: The Incomplete Formula ▸'
-                    : '🔒 Selesaikan Level 1 Dulu'
-                }
-              </button>
+              <div class="lobby-status-card">
+                <div class="lobby-prog-row">
+                  <span>Progres Kerajaan</span>
+                  <strong>${worldDone ? 'Selesai ✦' : 'Misi Aktif'}</strong>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${worldDone ? 100 : 15}%"></div></div>
+                <button class="${canStartPrimary ? 'btn-gold' : 'btn-disabled'}" id="btn-launch-primary" ${!canStartPrimary ? 'disabled' : ''}>
+                  ${
+                    primaryLevelId === '1'
+                      ? lv1Done
+                        ? '✦ Mainkan Ulang Level 1'
+                        : '✦ Mulai Level 1 · Teka-Teki Pasien Mira ▸'
+                      : canStartPrimary
+                      ? lv2Done
+                        ? '✦ Mainkan Ulang Level 2'
+                        : '✦ Mulai Level 2 · Formula yang Hilang ▸'
+                      : '🔒 Selesaikan Level 1 Dulu'
+                  }
+                </button>
+              </div>
             </div>
           </div>
 
           <div class="lobby-tabs">
-            <button class="lobby-tab ${activeTab === 'lobby' ? 'active' : ''}" data-ltab="lobby">🏘️ Peta Kota & Lokasi (${world.name})</button>
-            <button class="lobby-tab ${activeTab === 'levels' ? 'active' : ''}" data-ltab="levels">📊 Level Selection (Level 1 – 100)</button>
+            <button class="lobby-tab ${activeTab === 'lobby' ? 'active' : ''}" data-ltab="lobby">🏘️ Peta Kota ${world.name}</button>
+            <button class="lobby-tab ${activeTab === 'levels' ? 'active' : ''}" data-ltab="levels">📊 Daftar Level (1 – 100)</button>
           </div>
 
           ${
@@ -65,8 +68,8 @@ export function renderWorldLobbyScreen(container, params = {}) {
               ? `
                 <section class="lobby-town-grid">
                   <div class="town-map-board">
-                    <div class="town-map-caption">Klik lokasi aktif untuk memulai misi atau jelajahi area kota</div>
-                    <div class="town-nodes-stage">
+                    <div class="town-nodes-stage" style="background-image:url('${world.envImg}')">
+                      <div class="town-nodes-scrim"></div>
                       ${world.locations
                         .map(
                           (loc) => `
@@ -75,7 +78,7 @@ export function renderWorldLobbyScreen(container, params = {}) {
                                 style="left:${loc.pos.x}%; top:${loc.pos.y}%;">
                           <span class="town-node-icon">${loc.icon}</span>
                           <span class="town-node-name">${loc.name}</span>
-                          <span class="town-node-tag">${loc.activeInMvp ? '★ Quest Area' : 'Dekoratif'}</span>
+                          <span class="town-node-tag">${loc.activeInMvp ? '★ Area Misi' : 'Jelajahi'}</span>
                         </button>
                       `
                         )
@@ -84,17 +87,17 @@ export function renderWorldLobbyScreen(container, params = {}) {
                   </div>
 
                   <aside class="lobby-npcs-panel">
-                    <h3>NPC & Quest Tersedia</h3>
+                    <h3>Tokoh di ${world.name}</h3>
                     <div class="npc-chip-list">
-                      ${world.npcs.map((n) => `<div class="npc-chip">✦ ${n}</div>`).join('')}
+                      ${world.characters.map((n) => `<div class="npc-chip">✦ ${n}</div>`).join('')}
                     </div>
                     <div class="lobby-quest-preview">
-                      <span class="badge-pill">MVP Quest</span>
-                      <h4>${world.id === 'apothecaria' ? "Level 1: The Patient's Puzzle" : 'Level 2: The Incomplete Formula'}</h4>
+                      <span class="badge-pill">Misi Utama</span>
+                      <h4>${world.id === 'apothecaria' ? 'Level 1 · Teka-Teki Pasien Mira' : 'Level 2 · Formula yang Hilang'}</h4>
                       <p>${
                         world.id === 'apothecaria'
-                          ? 'Bantu Aurelia & Dr. Alden menyelidiki data klinis Mira di Royal Apothecary dan Healing Clinic.'
-                          : 'Bantu Elara & Finn memulihkan catatan eksipien dan membuka lemari formula di Alchemora Grand Laboratory.'
+                          ? 'Bantu Aurelia dan dr. Alden menelusuri berkas klinis Mira untuk menentukan terapi yang aman.'
+                          : 'Bantu Elara dan Finn mengidentifikasi eksipien resmi, meracik di Kuali Formulasi, dan membuka Lemari Formula.'
                       }</p>
                     </div>
                   </aside>
@@ -105,7 +108,6 @@ export function renderWorldLobbyScreen(container, params = {}) {
                   <div class="level-select-header">
                     <div>
                       <h3>Progresi Petualangan (Level 1 – 100)</h3>
-                      <p>Selesaikan setiap level untuk membuka tantangan berikutnya. Level 3–100 sedang dalam pengembangan konten.</p>
                     </div>
                     <div class="level-global-prog">
                       <span>${totalCompleted} / 100 Level Selesai</span>
@@ -139,12 +141,12 @@ export function renderWorldLobbyScreen(container, params = {}) {
                               <span class="lvl-state-tag">
                                 ${
                                   st === 'completed'
-                                    ? '✓ Completed'
+                                    ? '✓ Selesai'
                                     : st === 'available'
-                                    ? '★ Available'
+                                    ? '★ Tersedia'
                                     : st === 'locked'
-                                    ? '🔒 Locked'
-                                    : '🔒 Coming Soon'
+                                    ? '🔒 Terkunci'
+                                    : '🔒 Segera Hadir'
                                 }
                               </span>
                             </div>
@@ -200,10 +202,10 @@ export function renderWorldLobbyScreen(container, params = {}) {
           if (canStartPrimary) {
             store.navigate(primaryLevelId === '1' ? 'level-1' : 'level-2');
           } else {
-            showToast('Selesaikan Level 1 di Apothecaria terlebih dahulu untuk memulai misi ini!', 'info');
+            showToast('Selesaikan Level 1 di Apothecaria terlebih dahulu!', 'info');
           }
         } else {
-          showToast(`${loc.name}: ${loc.desc} (Area dekoratif pada versi MVP)`, 'info');
+          showToast(`${loc.name} — ${loc.desc}`, 'info');
         }
       });
     });

@@ -1,15 +1,9 @@
-// Story & Dialogue Engine (PRD Section 4.2 & 7/8 Scripts)
-import { NPC_PORTRAITS } from '../data/catalog.js';
+// Mesin Dialog Cerita (Bahasa Indonesia, Tanpa Istilah NPC)
+import { CHARACTER_PORTRAITS } from '../data/catalog.js';
 import { store } from '../state/store.js';
 import { sound } from '../state/sound.js';
 import { renderAvatarSVG } from './AvatarRenderer.js';
 
-/**
- * Mounts an interactive Story Dialogue sequence into `container`.
- * @param {HTMLElement} container
- * @param {Array<{speaker:string, text:string, choices?:Array<{id:string, label:string}>}>} lines
- * @param {{ onComplete?: () => void, onChoice?: (choiceId:string) => void }} callbacks
- */
 export function mountDialogue(container, lines, { onComplete, onChoice } = {}) {
   let index = 0;
 
@@ -21,16 +15,16 @@ export function mountDialogue(container, lines, { onComplete, onChoice } = {}) {
     }
 
     const isApprentice = line.speaker === 'apprentice';
-    const npc = NPC_PORTRAITS[line.speaker];
+    const tokoh = CHARACTER_PORTRAITS[line.speaker];
     const speakerName = isApprentice
-      ? store.state?.player?.name || 'The Apprentice'
-      : npc?.name || line.speaker;
-    const speakerRole = isApprentice ? 'Apprentice' : npc?.role || '';
+      ? store.state?.player?.name || 'Apprentice'
+      : tokoh?.name || line.speaker;
+    const speakerRole = isApprentice ? 'Apprentice' : tokoh?.role || '';
 
     const portraitHtml = isApprentice
       ? `<div class="dialogue-portrait portrait-apprentice">${renderAvatarSVG(store.state?.player?.appearance, 'portrait')}</div>`
-      : npc
-      ? `<div class="dialogue-portrait" style="border-color:${npc.accent}"><img src="${npc.img}" alt="${npc.name}" /></div>`
+      : tokoh
+      ? `<div class="dialogue-portrait" style="border-color:${tokoh.accent}"><img src="${tokoh.img}" alt="${tokoh.name}" /></div>`
       : '';
 
     const choicesHtml = line.choices
@@ -59,7 +53,7 @@ export function mountDialogue(container, lines, { onComplete, onChoice } = {}) {
                 !line.choices
                   ? `<div class="dialogue-footer">
                       <button class="btn-dialogue-next" id="dlg-next-btn">
-                        ${index < lines.length - 1 ? 'Lanjut ▸' : 'Selesai ✦'}
+                        ${index < lines.length - 1 ? 'Lanjut ▸' : 'Tutup ✦'}
                       </button>
                     </div>`
                   : ''
@@ -85,8 +79,7 @@ export function mountDialogue(container, lines, { onComplete, onChoice } = {}) {
         });
       });
     } else {
-      const nextBtn = container.querySelector('#dlg-next-btn');
-      nextBtn?.addEventListener('click', () => {
+      container.querySelector('#dlg-next-btn')?.addEventListener('click', () => {
         sound.click();
         index += 1;
         renderLine();

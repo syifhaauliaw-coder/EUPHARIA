@@ -1,4 +1,4 @@
-// SCR-02: Pilihan Akses — Play as Guest | Create Account | Login (PRD Section 3.2 & 9.5)
+// SCR-02: Gerbang Akses — Tamu | Buat Akun | Masuk (Bahasa Indonesia + Latar Fantasi)
 import { store } from '../state/store.js';
 import { sound } from '../state/sound.js';
 
@@ -8,19 +8,21 @@ export function renderAccessScreen(container, params = {}) {
   function render() {
     container.innerHTML = `
       <div class="screen-access">
+        <div class="env-full-bg" style="background-image:url('./assets/images/hub_academy.jpg')"></div>
+        <div class="env-full-scrim"></div>
+
         <div class="access-card">
-          <button class="back-link" id="access-back">← Kembali ke Landing Page</button>
+          <button class="back-link" id="access-back">← Kembali</button>
 
           <div class="access-header">
-            <span class="access-badge">✦ EUPHARIA GATEWAY ✦</span>
-            <h2>Pilih Cara Memulai Petualangan</h2>
-            <p>Guest dan Account menikmati gameplay serta fitur yang sama persis.</p>
+            <span class="access-badge">✦ GERBANG EUPHARIA ✦</span>
+            <h2>Pilih Akses Petualangan</h2>
           </div>
 
           <div class="access-tabs">
-            <button class="access-tab ${activeTab === 'guest' ? 'active' : ''}" data-tab="guest">🌟 Play as Guest</button>
-            <button class="access-tab ${activeTab === 'register' ? 'active' : ''}" data-tab="register">✨ Create Account</button>
-            <button class="access-tab ${activeTab === 'login' ? 'active' : ''}" data-tab="login">🔑 Login</button>
+            <button class="access-tab ${activeTab === 'guest' ? 'active' : ''}" data-tab="guest">🌟 Main sebagai Tamu</button>
+            <button class="access-tab ${activeTab === 'register' ? 'active' : ''}" data-tab="register">✨ Buat Akun</button>
+            <button class="access-tab ${activeTab === 'login' ? 'active' : ''}" data-tab="login">🔑 Masuk</button>
           </div>
 
           <div class="access-panel">
@@ -29,18 +31,17 @@ export function renderAccessScreen(container, params = {}) {
                 ? `
                   <div class="guest-panel">
                     <div class="guest-perk-list">
-                      <div>✓ Langsung bermain tanpa registrasi email atau password</div>
-                      <div>✓ Seluruh fitur MVP (Level 1, Level 2, Codex, Wardrobe) tersedia penuh</div>
-                      <div>✓ Dapat menautkan progres ke Akun kapan saja tanpa mengulang</div>
+                      <div>✦ Langsung bermain tanpa pendaftaran</div>
+                      <div>✦ Progres bisa ditautkan ke Akun kapan saja</div>
                     </div>
                     <div class="guest-warning-banner">
-                      ⚠ <strong>Pengingat Guest:</strong> Progres hanya disimpan sementara di browser perangkat ini dan dapat hilang jika data/cache browser dihapus.
+                      ⚠ Progres mode Tamu disimpan sementara di peramban ini.
                     </div>
                     <div class="guest-btn-row">
-                      <button class="btn-primary btn-lg" id="btn-play-guest">Mulai sebagai Guest ▸</button>
+                      <button class="btn-primary btn-lg" id="btn-play-guest">Masuk sebagai Tamu ▸</button>
                       ${
                         localStorage.getItem('eupharia_guest_save_v1')
-                          ? `<button class="btn-secondary" id="btn-new-guest">Buat Karakter Guest Baru</button>`
+                          ? `<button class="btn-secondary" id="btn-new-guest">Buat Karakter Baru</button>`
                           : ''
                       }
                     </div>
@@ -49,12 +50,11 @@ export function renderAccessScreen(container, params = {}) {
                 : activeTab === 'register'
                 ? `
                   <form id="register-form" class="auth-form">
-                    <p class="auth-desc">Simpan progres petualangan Anda ke akun Eupharia agar dapat diakses dan dilanjutkan kembali.</p>
                     <label>Email
                       <input type="email" id="reg-email" required placeholder="nama@farmasi.edu" />
                     </label>
-                    <label>Password (min. 4 karakter)
-                      <input type="password" id="reg-pass" required minlength="4" placeholder="Buat password" />
+                    <label>Kata Sandi (min. 4 karakter)
+                      <input type="password" id="reg-pass" required minlength="4" placeholder="Buat kata sandi" />
                     </label>
                     <div id="auth-error" class="form-error"></div>
                     <button type="submit" class="btn-primary btn-lg">Buat Akun & Mulai ▸</button>
@@ -62,15 +62,14 @@ export function renderAccessScreen(container, params = {}) {
                 `
                 : `
                   <form id="login-form" class="auth-form">
-                    <p class="auth-desc">Masuk menggunakan akun Eupharia yang sudah terdaftar untuk melanjutkan progres Anda.</p>
                     <label>Email
                       <input type="email" id="login-email" required placeholder="nama@farmasi.edu" />
                     </label>
-                    <label>Password
-                      <input type="password" id="login-pass" required placeholder="Password Anda" />
+                    <label>Kata Sandi
+                      <input type="password" id="login-pass" required placeholder="Kata sandi akunmu" />
                     </label>
                     <div id="auth-error" class="form-error"></div>
-                    <button type="submit" class="btn-primary btn-lg">Login & Lanjutkan ▸</button>
+                    <button type="submit" class="btn-primary btn-lg">Masuk & Lanjutkan ▸</button>
                   </form>
                 `
             }

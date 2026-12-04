@@ -1,107 +1,122 @@
-// SCR-04: 60-Second Interactive Opening Intro (PRD Section 6)
-import { INTRO_SCENES, INTRO_TOTAL_SECONDS } from '../data/introScript.js';
+// SCR-04: Film Pembuka Sinematik Mengalir Alami — TANPA "Scene 1 / Scene 2", Transisi Crossfade & Musik (Bagian C)
+import { INTRO_BEATS, INTRO_TOTAL_SECONDS } from '../data/introScript.js';
 import { store } from '../state/store.js';
 import { sound } from '../state/sound.js';
 
-export function renderOpeningIntroScreen(container, params = {}) {
+export function renderOpeningIntroScreen(container) {
   let elapsed = 0;
-  let lastSceneId = null;
+  let lastBeatId = null;
   let paused = false;
   let finished = false;
   let intervalId = null;
+  let activeBgSlot = 0;
 
   container.innerHTML = `
-    <div class="screen-intro" id="intro-stage">
-      <div class="intro-visual-layer" id="intro-visual"></div>
-      <div class="intro-particles" aria-hidden="true">
-        <span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span>
+    <div class="screen-intro-cinema" id="cinema-root">
+      <!-- Dual-layer crossfade background for seamless movie transitions -->
+      <div class="cinema-bg-layer is-visible" id="cinema-bg-0"></div>
+      <div class="cinema-bg-layer" id="cinema-bg-1"></div>
+      <div class="cinema-atmo-layer" id="cinema-atmo"></div>
+
+      <!-- Magical floating light motes & 5-kingdom convergence beams -->
+      <div class="cinema-motes" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="cinema-beams" id="cinema-beams" aria-hidden="true">
+        <i style="--beam-col:#49A9A1; --rot:-55deg"></i>
+        <i style="--beam-col:#2E9E76; --rot:-25deg"></i>
+        <i style="--beam-col:#7BA87E; --rot:0deg"></i>
+        <i style="--beam-col:#3CB8C8; --rot:25deg"></i>
+        <i style="--beam-col:#DCE6F5; --rot:55deg"></i>
       </div>
 
-      <div class="intro-top-controls">
-        <span class="intro-badge" id="intro-badge">Scene 1 · 00:00 – 00:08</span>
-        <div class="intro-btn-group">
-          <button class="btn-intro-ghost" id="btn-intro-pause">⏸ Pause</button>
-          <button class="btn-intro-ghost" id="btn-intro-skip">Skip Intro ⏭</button>
-        </div>
+      <!-- Subtle film-style controls in corner (NO Scene 1/2 labels!) -->
+      <div class="cinema-controls-top">
+        <button class="cinema-btn" id="btn-cinema-pause">⏸ Jeda</button>
+        <button class="cinema-btn" id="btn-cinema-skip">Lewati ⏭</button>
       </div>
 
-      <div class="intro-center" id="intro-center">
-        <div class="pharmacrystal-orb" id="crystal-orb">
+      <!-- Center visual focal crystal & cinematic title -->
+      <div class="cinema-focal">
+        <div class="pharmacrystal-orb" id="cinema-crystal">
           <div class="crystal-facet"></div>
-          <div class="crystal-ring"></div>
         </div>
-        <div class="intro-kingdom-icon" id="intro-k-icon"></div>
-        <h1 class="intro-title" id="intro-title">Welcome to Eupharia.</h1>
-        <div class="intro-domain" id="intro-domain"></div>
-        <p class="intro-subtitle" id="intro-subtitle"></p>
-        <div class="intro-cta-wrap" id="intro-cta-wrap" style="display:none;">
-          <button class="btn-gold btn-xl" id="btn-begin-journey">✦ Begin Your Journey ▸</button>
+        <h1 class="cinema-title" id="cinema-title"></h1>
+        <div class="cinema-subtitle-tag" id="cinema-subtag"></div>
+        <div class="cinema-cta-wrap" id="cinema-cta" style="display:none;">
+          <button class="btn-gold btn-xl" id="btn-begin-journey">✦ Mulai Perjalananmu ▸</button>
         </div>
       </div>
 
-      <div class="intro-timeline">
-        <span id="intro-time">00:00</span>
-        <div class="intro-bar-track">
-          <div class="intro-bar-fill" id="intro-bar-fill" style="width:0%"></div>
+      <!-- Subtle cinema letterbox bottom narrative & thin progress hairline -->
+      <div class="cinema-bottom">
+        <p class="cinema-caption" id="cinema-caption"></p>
+        <div class="cinema-hairline">
+          <div class="cinema-hairline-fill" id="cinema-progress" style="width:0%"></div>
         </div>
-        <span>01:00</span>
       </div>
     </div>
   `;
 
-  const visualEl = container.querySelector('#intro-visual');
-  const badgeEl = container.querySelector('#intro-badge');
-  const titleEl = container.querySelector('#intro-title');
-  const domainEl = container.querySelector('#intro-domain');
-  const subEl = container.querySelector('#intro-subtitle');
-  const iconEl = container.querySelector('#intro-k-icon');
-  const orbEl = container.querySelector('#crystal-orb');
-  const ctaWrap = container.querySelector('#intro-cta-wrap');
-  const timeEl = container.querySelector('#intro-time');
-  const fillEl = container.querySelector('#intro-bar-fill');
-  const pauseBtn = container.querySelector('#btn-intro-pause');
+  const bg0 = container.querySelector('#cinema-bg-0');
+  const bg1 = container.querySelector('#cinema-bg-1');
+  const atmoEl = container.querySelector('#cinema-atmo');
+  const beamsEl = container.querySelector('#cinema-beams');
+  const crystalEl = container.querySelector('#cinema-crystal');
+  const titleEl = container.querySelector('#cinema-title');
+  const subtagEl = container.querySelector('#cinema-subtag');
+  const captionEl = container.querySelector('#cinema-caption');
+  const ctaEl = container.querySelector('#cinema-cta');
+  const progEl = container.querySelector('#cinema-progress');
+  const pauseBtn = container.querySelector('#btn-cinema-pause');
 
-  function formatSec(sec) {
-    const s = Math.min(INTRO_TOTAL_SECONDS, Math.floor(sec));
-    const mm = String(Math.floor(s / 60)).padStart(2, '0');
-    const ss = String(s % 60).padStart(2, '0');
-    return `${mm}:${ss}`;
-  }
+  sound.startAmbient();
 
-  function applyScene(scene) {
-    if (!scene || scene.id === lastSceneId) return;
-    lastSceneId = scene.id;
+  function transitionToBeat(beat) {
+    if (!beat || beat.id === lastBeatId) return;
+    lastBeatId = beat.id;
 
-    badgeEl.textContent = scene.badge;
-    titleEl.textContent = scene.title;
-    domainEl.textContent = scene.domain || '';
-    domainEl.style.display = scene.domain ? 'block' : 'none';
-    subEl.textContent = scene.subtitle || '';
-    iconEl.textContent = scene.icon || '';
-    iconEl.style.display = scene.icon ? 'block' : 'none';
+    // Crossfade between bg0 and bg1 with smooth Ken Burns camera motion
+    const nextSlot = activeBgSlot === 0 ? 1 : 0;
+    const incoming = nextSlot === 0 ? bg0 : bg1;
+    const outgoing = activeBgSlot === 0 ? bg1 : bg0;
+    incoming.style.backgroundImage = `url('${beat.bg}')`;
+    incoming.className = `cinema-bg-layer ${beat.camera} is-visible`;
+    outgoing.classList.remove('is-visible');
+    activeBgSlot = nextSlot;
 
-    visualEl.className = `intro-visual-layer mode-${scene.visualMode}`;
-    orbEl.className = `pharmacrystal-orb orb-${scene.visualMode}`;
-    orbEl.style.setProperty('--orb-accent', scene.accent);
+    atmoEl.className = `cinema-atmo-layer ${beat.atmosphere}`;
+    crystalEl.className = `pharmacrystal-orb state-${beat.crystalState}`;
+    crystalEl.style.setProperty('--orb-accent', beat.accent);
+    beamsEl.classList.toggle('is-active', beat.crystalState === 'awakening' || beat.crystalState === 'radiant');
 
-    // Trigger subtle entrance animation
-    titleEl.classList.remove('fade-in-up');
+    titleEl.textContent = beat.title || '';
+    titleEl.classList.remove('cinema-fade-in');
     void titleEl.offsetWidth;
-    titleEl.classList.add('fade-in-up');
+    if (beat.title) titleEl.classList.add('cinema-fade-in');
 
-    if (scene.subtitle) {
+    subtagEl.textContent = beat.subtitle || '';
+    subtagEl.style.display = beat.subtitle ? 'block' : 'none';
+
+    captionEl.textContent = beat.caption || '';
+    captionEl.style.opacity = beat.caption ? '1' : '0';
+
+    if (beat.caption) {
       const voEnabled = store.state?.settings?.voiceOverEnabled ?? true;
-      sound.speak(scene.subtitle, voEnabled);
+      sound.speak(beat.caption, voEnabled);
     }
-    if (scene.id === 'scene-5') {
+
+    if (beat.id === 'reveal') {
       sound.fanfare();
-      ctaWrap.style.display = 'flex';
+      ctaEl.style.display = 'flex';
     }
   }
 
-  function finishAndProceed() {
+  function finishIntro() {
     clearInterval(intervalId);
     sound.stopSpeech();
+    sound.stopAmbient();
     store.markIntroSeen();
     sound.sparkle();
     store.navigate('hub');
@@ -113,39 +128,44 @@ export function renderOpeningIntroScreen(container, params = {}) {
     if (elapsed >= INTRO_TOTAL_SECONDS) {
       elapsed = INTRO_TOTAL_SECONDS;
       finished = true;
-      ctaWrap.style.display = 'flex';
+      ctaEl.style.display = 'flex';
       clearInterval(intervalId);
     }
-    timeEl.textContent = formatSec(elapsed);
-    fillEl.style.width = `${(elapsed / INTRO_TOTAL_SECONDS) * 100}%`;
+    progEl.style.width = `${(elapsed / INTRO_TOTAL_SECONDS) * 100}%`;
 
-    const scene =
-      INTRO_SCENES.find((s) => elapsed >= s.start && elapsed < s.end) ||
-      INTRO_SCENES[INTRO_SCENES.length - 1];
-    applyScene(scene);
+    const beat =
+      INTRO_BEATS.find((b) => elapsed >= b.start && elapsed < b.end) ||
+      INTRO_BEATS[INTRO_BEATS.length - 1];
+    transitionToBeat(beat);
   }
 
-  applyScene(INTRO_SCENES[0]);
+  transitionToBeat(INTRO_BEATS[0]);
   intervalId = setInterval(tick, 250);
 
   pauseBtn?.addEventListener('click', () => {
     sound.click();
     paused = !paused;
-    pauseBtn.textContent = paused ? '▶ Resume' : '⏸ Pause';
-    if (paused) sound.stopSpeech();
+    pauseBtn.textContent = paused ? '▶ Lanjut' : '⏸ Jeda';
+    if (paused) {
+      sound.stopSpeech();
+      sound.stopAmbient();
+    } else {
+      sound.startAmbient();
+    }
   });
 
-  container.querySelector('#btn-intro-skip')?.addEventListener('click', () => {
+  container.querySelector('#btn-cinema-skip')?.addEventListener('click', () => {
     sound.click();
-    finishAndProceed();
+    finishIntro();
   });
 
   container.querySelector('#btn-begin-journey')?.addEventListener('click', () => {
-    finishAndProceed();
+    finishIntro();
   });
 
   return () => {
     clearInterval(intervalId);
     sound.stopSpeech();
+    sound.stopAmbient();
   };
 }

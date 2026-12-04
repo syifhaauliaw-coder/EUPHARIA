@@ -1,289 +1,276 @@
-// Level 2: The Incomplete Formula — World 2: Alchemora (PRD Section 8)
-// Data-driven educational content separated from engine logic for easy SME (ahli materi) review.
-// NOTE: Simplified fictional formulation scenario — NOT real drug manufacturing instructions.
+// Level 2: Formula yang Hilang — Kerajaan Alchemora (Formulasi)
+// Bagian E, F, G, H: Bahasa Indonesia penuh, nama eksipien farmasi resmi (Handbook of Pharmaceutical Excipients),
+// pemisahan Pertanyaan & Jawaban, Kuali (Cauldron) asli, salah = ulangi kasus dari awal.
 
 export const LEVEL_2_CONTENT = {
   id: '2',
   worldId: 'alchemora',
-  title: 'The Incomplete Formula',
-  domain: 'Formulation',
+  title: 'Formula yang Hilang',
+  domain: 'Formulasi',
   difficulty: 'Pemula – Menengah',
-  npcList: ['elara', 'finn', 'pip'],
+  environments: {
+    kingdom: './assets/images/world_alchemora.jpg',
+    storage: './assets/images/loc_storage.jpg',
+    alchemyLab: './assets/images/alchemy_lab_bg.jpg',
+  },
   objectives: [
-    'Mengumpulkan catatan bahan, fungsi eksipien, dan alur proses di laboratorium.',
-    'Mencocokkan 5 fungsi eksipien (Pengisi, Binder, Penghancur, Lubrikan, Pemanis).',
-    'Memilih eksipien sesuai tujuan formulasi fiktif di Alchemy Lab.',
-    'Menyusun urutan proses formulasi dan membuka Formula Lock dengan kode gabungan.',
+    'Mengumpulkan berkas formulasi dari tiga stasiun di Laboratorium Alchemora.',
+    'Mengidentifikasi peran farmasetis lima eksipien tablet resmi.',
+    'Meracik kombinasi eksipien sesuai target sediaan di Kuali Formulasi.',
+    'Menyusun urutan proses tabletasi yang benar dan membuka Lemari Formula.',
   ],
-  initialHint: 'Masuk ke Alchemora Grand Laboratory untuk menemui Elara dan memeriksa 3 stasiun laboratorium.',
 
-  // Transition dialogue from World 1 to World 2 (PRD Section 8.1)
   worldTransitionDialogue: [
-    { speaker: 'pip', text: 'Look! The path to another kingdom has appeared!' },
-    { speaker: 'apprentice', text: 'Alchemora?' },
-    { speaker: 'pip', text: "That's right! It's the kingdom of formulation. I heard something unusual has happened in its laboratory." },
-    { speaker: 'apprentice', text: "Then let's find out what happened." },
+    { speaker: 'pip', text: 'Lihat! Jalur cahaya menuju kerajaan kedua telah menyala di peta!' },
+    { speaker: 'apprentice', text: 'Kerajaan Alchemora?' },
+    { speaker: 'pip', text: 'Benar! Kerajaan Formulasi. Kabarnya terjadi kekacauan di Laboratorium Agung mereka.' },
+    { speaker: 'apprentice', text: 'Kalau begitu, ayo segera kita selidiki ke sana!' },
   ],
 
-  // Scene 1: Arrival at Alchemora
-  scene1Dialogue: [
-    { speaker: 'pip', text: 'Welcome to Alchemora! Everything here is created through the art and science of formulation.' },
-    { speaker: 'apprentice', text: 'This place looks like a huge laboratory!' },
-    { speaker: 'pip', text: 'It is! But something seems to be wrong inside. Let’s enter the laboratory!' },
+  arrivalDialogue: [
+    { speaker: 'pip', text: 'Selamat datang di Alchemora! Menara tembaga dan jendela zamrudnya megah sekali!' },
+    { speaker: 'apprentice', text: 'Laboratorium Agung ada tepat di depan kita. Mari masuk dan temui Elara.' },
   ],
 
-  // Scene 2: Meeting Elara
-  scene2Dialogue: [
-    { speaker: 'elara', text: 'Oh! You must be the apprentice from Apothecaria.' },
-    { speaker: 'apprentice', text: 'Yes. We heard there was a problem in the laboratory.' },
+  elaraDialogue: [
+    { speaker: 'elara', text: 'Oh! Kau pasti Apprentice yang baru memulihkan cahaya di Apothecaria.' },
+    { speaker: 'apprentice', text: 'Betul, Elara. Kami mendengar ada formula yang tidak lengkap di laboratorium ini.' },
     {
       speaker: 'elara',
-      text: 'Exactly. One of our experimental formulas is incomplete. Some important notes have disappeared, and several ingredient labels have been mixed up.',
+      text: 'Benar sekali. Catatan inti formula tablet cepat hancur kami terkunci di lemari, sementara beberapa label wadah eksipien tertukar.',
     },
-    { speaker: 'pip', text: 'A missing formula? That sounds like another mystery!' },
-    { speaker: 'elara', text: 'I need your help to recover the missing information and complete this formulation.' },
+    { speaker: 'pip', text: 'Tenang, Elara! Kami siap memeriksa laboratorium dan menyusunnya kembali!' },
+    { speaker: 'elara', text: 'Bagus! Bekerjasamalah dengan Finn untuk mengumpulkan seluruh berkas yang tersisa terlebih dahulu.' },
   ],
 
-  // Scene 3: Exploring the Laboratory (3 Locations)
-  scene3IntroDialogue: [
-    { speaker: 'finn', text: 'These are the ingredient records. Some labels are missing, but the descriptions are still here.' },
-    { speaker: 'pip', text: "Let's collect everything. We might need these clues later!" },
+  finnIntroDialogue: [
+    { speaker: 'finn', text: 'Halo! Aku Finn. Wadah-wadah bahan di Ruang Penyimpanan masih lengkap, hanya catatan formulanya tersebar di tiga stasiun.' },
+    { speaker: 'pip', text: 'Ayo kita periksa Ruang Penyimpanan Bahan, Meja Riset, dan Meja Formulasi!' },
   ],
 
+  // 3 Catatan Laboratorium Realistis (tidak langsung membocorkan kunci jawaban!)
   notes: [
     {
       id: 'note_storage',
       locationId: 'ingredient_storage',
-      locationName: 'Ingredient Storage',
-      notebookField: 'Available Ingredients List',
-      title: 'Daftar Bahan Laboratorium',
+      locationName: 'Ruang Penyimpanan Bahan',
+      notebookField: 'Inventaris Eksipien Tersedia',
+      title: 'Daftar Wadah Eksipien di Rak',
       icon: '🏺',
-      summary: '5 kandidat bahan eksipien fiktif tersedia di rak formulasi.',
+      summary: 'Tercatat 7 eksipien farmasi resmi tersedia di lemari penyimpanan.',
       detail:
-        'Tersedia di rak: (1) Star-Disintegrant [Penghancur], (2) Silk-Lube Powder [Lubrikan], (3) Mint-Sweet Crystal [Pemanis], (4) Heavy Tar-Wax [Pelapis kedap air lambat larut], (5) Bitter Dye-X [Pewarna pahit].',
-      systemNotice: 'New Note Collected — "Available Ingredients List"',
-      pipComment: 'Menarik! Tidak semua bahan di rak cocok untuk tujuan formula kita nanti.',
+        'Bahan di rak: Avicel PH 102 (Microcrystalline Cellulose), PVP K-30 (Povidone), Sodium Starch Glycolate (Primojel®), Magnesium Stearate, Sucralose, Ethylcellulose (polimer hidrofobik penyalut lepas lambat), dan Cetyl Alcohol (basis lemak/lilin untuk sediaan semisolid).',
+      systemNotice: 'Catatan tersimpan: Inventaris Eksipien',
+      pipComment: 'Menarik! Semua nama eksipien resmi ada di rak, termasuk bahan untuk jenis sediaan lain.',
     },
     {
       id: 'note_research',
       locationId: 'research_desk',
-      locationName: 'Research Desk',
-      notebookField: 'Excipient Functions Guide',
-      title: 'Catatan Fungsi Eksipien',
+      locationName: 'Meja Riset',
+      notebookField: 'Ringkasan Monografi Eksipien',
+      title: 'Kutipan Handbook of Pharmaceutical Excipients',
       icon: '📖',
-      summary: 'Panduan 5 fungsi utama: Pengisi, Binder, Penghancur, Lubrikan, Pemanis.',
+      summary: 'Sifat fisika-kimia singkat eksipien tablet konvensional & cepat hancur.',
       detail:
-        'Pengisi menambah massa/volume; Binder menyatukan partikel; Penghancur membantu sediaan hancur cepat; Lubrikan mengurangi gesekan saat pencetakan; Pemanis memberikan rasa manis yang nyaman.',
-      systemNotice: 'New Note Collected — "Excipient Functions Guide"',
-      pipComment: 'Catatan ini akan membantu kita meluruskan label yang tertukar!',
+        'Avicel PH 102 dikenal sebagai pengisi-pengikat serbaguna berkompaktibilitas tinggi. PVP K-30 efektif meningkatkan daya ikat granul/serbuk. Sodium Starch Glycolate mampu mengembang sangat cepat saat kontak air. Magnesium Stearate bersifat hidrofobik dan mengurangi friksi dinding die saat kompresi. Sucralose memberikan rasa manis intens tanpa menambah massa berlebih.',
+      systemNotice: 'Catatan tersimpan: Ringkasan Monografi Eksipien',
+      pipComment: 'Sifat fisika-kimia ini akan sangat berguna saat kita meracik di kuali nanti!',
     },
     {
       id: 'note_workbench',
       locationId: 'formulation_workbench',
-      locationName: 'Formulation Workbench',
-      notebookField: 'Formulation Process & Lock Clue',
-      title: 'Petunjuk Proses & Kunci Lemari',
+      locationName: 'Meja Formulasi',
+      notebookField: 'Catatan Proses & Kunci Lemari',
+      title: 'Memo Teknik Pencampuran Elara',
       icon: '⚗️',
-      summary: 'Urutan 4 tahap formulasi fiktif + kunci 3 digit dari Puzzle A, B, C.',
+      summary: 'Catatan singkat efek waktu pencampuran lubrikan + sistem kunci 3 digit.',
       detail:
-        'Alur catatan Elara: (1) Verifikasi & penimbangan bahan -> (2) Pencampuran bahan aktif, pengisi, binder, penghancur & pemanis -> (3) Penambahan lubrikan di tahap akhir agar tidak melapisi partikel terlalu dini -> (4) Pencetakan & inspeksi sediaan fiktif. Kode lemari = [Digit A] - [Digit B] - [Digit C].',
-      systemNotice: 'New Note Collected — "Process & Formula Lock Clue"',
-      pipComment: 'Semua catatan terkumpul di Laboratory Notebook! Mari mulai Puzzle A!',
+        'Catatan Elara: "Ingat! Karena sifatnya hidrofobik, lubrikan logam stearat yang dicampur terlalu awal atau terlalu lama akan menyelimuti granul, menurunkan kekuatan ikat, dan memperlambat waktu hancur tablet. Lemari formula memakai kombinasi 3 angka dari hasil Tahap A, Tahap B, dan Tahap C."',
+      systemNotice: 'Catatan tersimpan: Memo Teknik Pencampuran',
+      pipComment: 'Ketiga berkas laboratorium terkumpul! Saatnya memulai tantangan formulasi.',
     },
   ],
 
-  // Scene 4: Puzzle A — Excipient Identification (Exact 5 rows from PRD Section 8.6)
-  scene4Dialogue: [
-    { speaker: 'elara', text: 'Before completing the formula, we need to identify the function of each excipient.' },
-    { speaker: 'pip', text: 'Can you match each ingredient function to its correct role?' },
-  ],
+  // Tahap A: Identifikasi Eksipien Farmasi Resmi (Pertanyaan dipisah dari Jawaban)
   puzzleA: {
-    id: 'puzzleA',
-    title: 'Puzzle A — Excipient Identification',
-    instruction:
-      'Pasangkan setiap fungsi eksipien di sisi kiri dengan deskripsi yang tepat di sisi kanan untuk memperbaiki label yang tertukar.',
+    badge: 'Tahap 1 · Identifikasi Eksipien Resmi',
+    bg: './assets/images/loc_storage.jpg',
+    questionTitle: 'Meluruskan Label Wadah Eksipien Farmasi',
+    questionContext:
+      'Lima wadah eksipien inti tablet di Ruang Penyimpanan kehilangan label fungsinya. Kau dapat membuka Catatan Lab untuk menelaah monografi eksipien.',
+    questionPrompt:
+      'Tugasmu: pasangkan kelima eksipien farmasi resmi berikut dengan fungsi farmasetis utamanya secara akurat tanpa kesalahan.',
+    answerHeader: 'Pasangkan Eksipien Resmi dengan Fungsinya',
     pairs: [
-      { id: 'pengisi', func: 'Pengisi (Filler)', desc: 'Menambah massa atau volume sediaan' },
-      { id: 'binder', func: 'Binder (Pengikat)', desc: 'Membantu menyatukan partikel' },
-      { id: 'penghancur', func: 'Penghancur (Disintegrant)', desc: 'Membantu sediaan hancur' },
-      { id: 'lubrikan', func: 'Lubrikan (Pelicin)', desc: 'Mengurangi gesekan dalam proses pembuatan' },
-      { id: 'pemanis', func: 'Pemanis (Sweetener)', desc: 'Memberikan rasa manis' },
+      { id: 'avicel', func: 'Avicel PH 102 (Microcrystalline Cellulose)', desc: 'Pengisi (Diluent) — menambah massa & kompaktibilitas tablet' },
+      { id: 'pvp', func: 'PVP K-30 (Povidone)', desc: 'Pengikat (Binder) — menyatukan partikel serbuk agar tablet tidak rapuh' },
+      { id: 'ssg', func: 'Sodium Starch Glycolate (Primojel®)', desc: 'Penghancur (Superdisintegrant) — mengembang cepat membantu tablet hancur' },
+      { id: 'mgst', func: 'Magnesium Stearate', desc: 'Lubrikan (Pelicin) — mengurangi gesekan antara tablet dan die mesin cetak' },
+      { id: 'sucralose', func: 'Sucralose', desc: 'Pemanis (Sweetener) — memperbaiki akseptabilitas rasa sediaan oral' },
     ],
     codeDigit: '5',
-    codeClueText: 'Potongan Kode #1 ditemukan: [ 5 ] (5 fungsi eksipien teridentifikasi dengan benar!)',
-    hint: 'Buka Laboratory Notebook -> "Excipient Functions Guide" untuk melihat definisi setiap eksipien.',
+    codeClueText: 'Angka Kunci Pertama terungkap: [ 5 ]',
   },
 
-  // Scene 5: Puzzle B — Formula Selection (Alchemy Lab Mini-Game UI!)
-  scene5Dialogue: [
-    { speaker: 'elara', text: 'Now that we understand the ingredients, we need to select the ones that fit the formulation objective.' },
-    { speaker: 'apprentice', text: "So, we shouldn't choose an ingredient just because we recognize its name?" },
-    { speaker: 'elara', text: 'Precisely. Every ingredient must have a purpose.' },
-  ],
+  // Tahap B: Kuali Formulasi (Alchemy Lab dengan KUALI / CAULDRON asli!)
   puzzleB: {
-    id: 'puzzleB',
-    title: 'Puzzle B — Formula Selection (Alchemy Lab)',
-    objectiveTitle: 'Target Sediaan Fiktif: Tablet Cepat Hancur "Lumina-Mint"',
-    objectiveDesc:
-      'Pilih TEPAT 3 eksipien ke dalam kuali formulasi agar sediaan fiktif: (1) cepat hancur saat digunakan, (2) tidak lengket/bergesekan saat dicetak, dan (3) memiliki rasa manis yang nyaman.',
+    badge: 'Tahap 2 · Kuali Formulasi Alchemora',
+    bg: './assets/images/alchemy_lab_bg.jpg',
+    questionTitle: 'Menentukan Eksipien Target Tablet Cepat Hancur',
+    questionContext:
+      'Elara menguji formula sediaan tablet edukasi yang dituntut memiliki tiga karakteristik khusus: (1) hancur dengan sangat cepat saat kontak cairan, (2) tidak menempel/bergesekan pada cetakan mesin tablet, dan (3) memiliki rasa manis yang nyaman di mulut.',
+    questionPrompt:
+      'Dari lima kandidat eksipien nyata yang tersedia di meja Kuali Formulasi, pilih TEPAT TIGA eksipien yang memenuhi ketiga target tersebut. Hati-hati terhadap eksipien yang justru menghambat hancurnya tablet atau ditujukan bagi sediaan semisolid!',
+    answerHeader: 'Masukkan Tepat 3 Eksipien ke dalam Kuali Formulasi',
     requiredCount: 3,
     ingredients: [
       {
-        id: 'disintegrant',
-        name: 'Star-Disintegrant',
-        role: 'Penghancur',
+        id: 'ssg',
+        name: 'Sodium Starch Glycolate',
+        sub: 'Primojel® · Serbuk putih higroskopis',
         icon: '🌿',
         color: '#49A9A1',
         needed: true,
-        feedback: 'Tepat! Penghancur membantu sediaan cepat terurai sesuai target formulasi.',
+        feedback: 'Tepat — bertindak sebagai superdisintegran agar tablet cepat hancur.',
       },
       {
-        id: 'lubricant',
-        name: 'Silk-Lube Powder',
-        role: 'Lubrikan',
+        id: 'mgst',
+        name: 'Magnesium Stearate',
+        sub: 'Serbuk halus hidrofobik',
         icon: '✨',
         color: '#9673C8',
         needed: true,
-        feedback: 'Tepat! Lubrikan mengurangi gesekan agar sediaan tidak menempel pada cetakan.',
+        feedback: 'Tepat — bertindak sebagai lubrikan untuk mencegah gesekan & lengket pada cetakan.',
       },
       {
-        id: 'sweetener',
-        name: 'Mint-Sweet Crystal',
-        role: 'Pemanis',
+        id: 'sucralose',
+        name: 'Sucralose',
+        sub: 'Kristal manis stabil',
         icon: '🍯',
         color: '#D6B66C',
         needed: true,
-        feedback: 'Tepat! Pemanis memberikan rasa nyaman yang sesuai untuk tablet fiktif Lumina-Mint.',
+        feedback: 'Tepat — bertindak sebagai pemanis untuk kenyamanan rasa.',
       },
       {
-        id: 'wax',
-        name: 'Heavy Tar-Wax',
-        role: 'Pelapis Kedap Air',
+        id: 'ethylcellulose',
+        name: 'Ethylcellulose',
+        sub: 'Polimer selulosa tidak larut air',
         icon: '🕯️',
         color: '#C87D55',
         needed: false,
-        feedback: 'Heavy Tar-Wax justru memperlambat hancurnya sediaan—bertentangan dengan tujuan "cepat hancur"!',
+        feedback: 'Ethylcellulose adalah polimer hidrofobik untuk sediaan lepas lambat (sustained release) — justru memperlambat pelepasan dan bertentangan dengan target cepat hancur!',
       },
       {
-        id: 'bitter_dye',
-        name: 'Bitter Dye-X',
-        role: 'Pewarna Pahit',
-        icon: '🧪',
+        id: 'cetyl_alcohol',
+        name: 'Cetyl Alcohol',
+        sub: 'Padatan lilin berlemak',
+        icon: '🧴',
         color: '#C95B7A',
         needed: false,
-        feedback: 'Bitter Dye-X memberi rasa pahit dan tidak dibutuhkan oleh tujuan formulasi ini.',
+        feedback: 'Cetyl Alcohol digunakan sebagai pengemulsi/basis lilin pada sediaan semisolid (krim/salep), bukan untuk tujuan tablet cepat hancur!',
       },
     ],
     codeDigit: '3',
-    codeClueText: 'Potongan Kode #2 ditemukan: [ 3 ] (3 eksipien utama sesuai tujuan formulasi!)',
-    hint: 'Baca kembali 3 syarat target sediaan: cepat hancur (Penghancur), mengurangi gesekan (Lubrikan), dan rasa manis (Pemanis).',
+    codeClueText: 'Angka Kunci Kedua terungkap: [ 3 ]',
   },
 
-  // Scene 6: Puzzle C — Process Sequence
-  scene6Dialogue: [
-    { speaker: 'pip', text: 'Wait! These notes look like parts of a sequence.' },
-    { speaker: 'elara', text: 'Correct. Arrange the steps according to the instructions in the laboratory notes.' },
-  ],
+  // Tahap C: Urutan Proses Formulasi Tablet
   puzzleC: {
-    id: 'puzzleC',
-    title: 'Puzzle C — Process Sequence',
-    instruction:
-      'Susun 4 kartu tahapan proses formulasi fiktif dari Langkah 1 sampai Langkah 4 sesuai catatan di Formulation Workbench.',
+    badge: 'Tahap 3 · Urutan Proses Formulasi',
+    bg: './assets/images/loc_storage.jpg',
+    questionTitle: 'Menyusun Alur Pembuatan Tablet yang Benar',
+    questionContext:
+      'Memo Elara di Meja Formulasi menyinggung sifat hidrofobik lubrikan logam stearat (Magnesium Stearate) yang memengaruhi ikatan dan waktu hancur bila dicampur pada waktu yang keliru.',
+    questionPrompt:
+      'Susunlah keempat tahapan proses pencampuran dan pencetakan tablet edukasi berikut dari Langkah 1 hingga Langkah 4 secara tepat.',
+    answerHeader: 'Susun Urutan Tahapan Proses (Langkah 1 → 4)',
     steps: [
       {
         id: 'step_1',
         order: 1,
-        title: 'Verifikasi Label & Penimbangan Bahan',
-        desc: 'Memastikan identitas dan jumlah bahan aktif serta eksipien sesuai catatan formula fiktif.',
+        title: 'Penimbangan & Pengayakan Bahan',
+        desc: 'Menimbang zat aktif dan seluruh eksipien sesuai formula lalu mengayak agar ukuran partikel seragam.',
       },
       {
         id: 'step_2',
         order: 2,
-        title: 'Pencampuran Bahan Aktif & Eksipien Utama',
-        desc: 'Mencampur bahan aktif dengan pengisi, binder, penghancur, dan pemanis hingga homogen.',
+        title: 'Pencampuran Homogen Zat Aktif & Eksipien Utama',
+        desc: 'Mencampur zat aktif dengan Avicel PH 102, PVP K-30, Sodium Starch Glycolate, dan Sucralose hingga homogen.',
       },
       {
         id: 'step_3',
         order: 3,
-        title: 'Penambahan Lubrikan pada Tahap Akhir Pencampuran',
-        desc: 'Lubrikan ditambahkan paling akhir sebelum pencetakan agar tidak mengganggu ikatan atau waktu hancur.',
+        title: 'Penambahan Magnesium Stearate pada Tahap Akhir (Singkat)',
+        desc: 'Menambahkan lubrikan di tahap akhir dengan waktu pencampuran singkat agar tidak menyelimuti partikel secara berlebihan.',
       },
       {
         id: 'step_4',
         order: 4,
-        title: 'Pencetakan & Pemeriksaan Visual Sediaan Fiktif',
-        desc: 'Membentuk sediaan dan memeriksa keseragaman tampilan fisik akhir.',
+        title: 'Kompresi (Pencetakan Tablet) & Evaluasi Mutu Fisik',
+        desc: 'Mencetak massa serbuk menjadi tablet dan mengevaluasi bobot, kekerasan, kerapuhan, serta waktu hancur.',
       },
     ],
     initialShuffledIds: ['step_3', 'step_1', 'step_4', 'step_2'],
     codeDigit: '4',
-    codeClueText: 'Potongan Kode #3 ditemukan: [ 4 ] (4 tahap proses tersusun presisi!)',
-    hint: 'Ingat catatan Formulation Workbench: selalu mulai dengan verifikasi & penimbangan, lalu pencampuran utama, lubrikan di akhir sebelum pencetakan, dan diakhiri pencetakan & inspeksi.',
+    codeClueText: 'Angka Kunci Ketiga terungkap: [ 4 ]',
   },
 
-  // Scene 7: Puzzle D — Formula Lock
-  scene7Dialogue: [
-    { speaker: 'finn', text: 'The cabinet is still locked!' },
-    { speaker: 'pip', text: 'Maybe the clues we collected are the key.' },
-    { speaker: 'apprentice', text: "Let's combine the results from our previous puzzles." },
-  ],
+  // Tahap D: Kunci Lemari Formula
   puzzleD: {
-    id: 'puzzleD',
-    title: 'Puzzle D — Formula Lock',
-    instruction:
-      'Masukkan kode 3 digit hasil gabungan Puzzle A, Puzzle B, dan Puzzle C untuk membuka Lemari Formula Elara.',
+    badge: 'Tahap 4 · Kunci Lemari Formula',
+    bg: './assets/images/alchemy_lab_bg.jpg',
+    questionTitle: 'Membuka Lemari Formula Elara',
+    questionContext:
+      'Finn menunjuk lemari berkunci di tengah laboratorium. Ketiga angka kunci telah kau kumpulkan dari keberhasilan Tahap 1, Tahap 2, dan Tahap 3.',
+    questionPrompt:
+      'Apakah kau siap memasukkan kombinasi 3 angka tersebut untuk membuka Lemari Formula dan memulihkan catatan Elara?',
+    answerHeader: 'Putar Dial Kunci Lemari Formula',
     expectedCode: ['5', '3', '4'],
-    digitLabels: ['Digit A (Puzzle A)', 'Digit B (Puzzle B)', 'Digit C (Puzzle C)'],
-    hint: 'Cek ringkasan potongan kode yang telah terbuka: Digit A = 5 (jumlah fungsi eksipien), Digit B = 3 (jumlah eksipien terpilih), Digit C = 4 (jumlah tahapan proses).',
+    digitLabels: ['Digit 1 (Tahap 1)', 'Digit 2 (Tahap 2)', 'Digit 3 (Tahap 3)'],
   },
 
-  // Scene 8: Completing the Formula
-  scene8Dialogue: [
-    { speaker: 'elara', text: "Wonderful! We've recovered the missing formula." },
-    {
-      speaker: 'apprentice',
-      text: 'It took more than finding the ingredients. We had to understand their functions and how they fit together.',
-    },
-    { speaker: 'elara', text: 'Exactly. Formulation is not simply mixing ingredients. Every component has a purpose.' },
-    { speaker: 'pip', text: "Another mystery solved! We're getting better at this!" },
+  completionDialogue: [
+    { speaker: 'elara', text: 'Luar biasa! Lemari terbuka dan seluruh halaman formula telah pulih sempurna!' },
+    { speaker: 'apprentice', text: 'Ternyata formulasi bukan sekadar mencampur bahan. Sifat tiap eksipien dan urutan pencampuran menentukan hasil akhirnya.' },
+    { speaker: 'elara', text: 'Tepat sekali. Itulah jiwa sejati ilmu formulasi di Alchemora!' },
+    { speaker: 'pip', text: 'Cahaya kedua menyala menuju The Pharmacrystal! Kerja sama kita makin hebat!' },
   ],
 
-  // Level Result Pembahasan (PRD Section 8.7 & 10.1)
   explanation: {
     summary:
-      'Formulasi sediaan farmasi membutuhkan pemilihan eksipien berbasis fungsi (Pengisi, Binder, Penghancur, Lubrikan, Pemanis) serta urutan proses yang logis. Pada skenario fiktif Lumina-Mint, kombinasi Penghancur + Lubrikan + Pemanis memenuhi karakteristik cepat hancur, tidak lengket saat dicetak, dan nyaman di mulut.',
+      'Formulasi sediaan tablet menuntut pemilihan eksipien farmasi yang sesuai tujuan (Avicel PH 102 sebagai pengisi, PVP K-30 sebagai pengikat, Sodium Starch Glycolate sebagai superdisintegran, Magnesium Stearate sebagai lubrikan, dan Sucralose sebagai pemanis) serta penambahan lubrikan pada tahap akhir pencampuran agar tidak mengganggu ikatan granul maupun waktu hancur.',
     whyOthersWrong: [
       {
-        option: 'Heavy Tar-Wax (Pelapis Kedap Air)',
-        reason: 'Lapisan kedap air menghambat penetrasi cairan sehingga memperlambat hancurnya sediaan.',
+        option: 'Ethylcellulose (Polimer Selulosa Hidrofobik)',
+        reason: 'Digunakan untuk penyalutan atau matriks pelepasan diperlambat (sustained release), sehingga bertentangan dengan target tablet cepat hancur.',
       },
       {
-        option: 'Bitter Dye-X (Pewarna Pahit)',
-        reason: 'Tidak mendukung tujuan akseptabilitas rasa dan tidak memiliki fungsi esensial dalam target formula.',
+        option: 'Cetyl Alcohol',
+        reason: 'Berperan sebagai agen pengeras/emulsifier berbasis lemak untuk sediaan semisolid (krim/salep), bukan untuk formulasi tablet cepat hancur.',
       },
       {
-        option: 'Menambahkan Lubrikan terlalu awal',
-        reason: 'Pencampuran lubrikan yang terlalu dini atau terlalu lama dapat melapisi partikel sehingga mengganggu ikatan binder dan memperlambat waktu hancur.',
+        option: 'Mencampur Magnesium Stearate terlalu awal',
+        reason: 'Sifat hidrofobik Magnesium Stearate dapat membentuk lapisan film di permukaan partikel bila dicampur terlalu dini/lama, menurunkan kekerasan tablet dan memperlambat waktu hancur.',
       },
     ],
     codexEntries: [
       {
         id: 'codex_excipient_roles',
         worldId: 'alchemora',
-        domain: 'Formulation',
-        title: 'Lima Fungsi Dasar Eksipien Sediaan Padat',
-        summary: 'Pengisi, Binder, Penghancur, Lubrikan, dan Pemanis masing-masing memiliki peran spesifik.',
+        domain: 'Formulasi',
+        title: 'Lima Golongan Eksipien Inti Sediaan Tablet',
+        summary: 'Avicel PH 102 (Pengisi), PVP K-30 (Pengikat), Sodium Starch Glycolate (Superdisintegran), Magnesium Stearate (Lubrikan), dan Sucralose (Pemanis).',
         details:
-          'Eksipien bukan sekadar bahan tambahan pasif. Pengisi mengatur bobot/volume, Binder menyatukan serbuk, Penghancur membantu sediaan terurai cepat, Lubrikan mencegah gesekan pada cetakan, dan Pemanis meningkatkan penerimaan pasien.',
+          'Setiap eksipien farmasi memiliki fungsi spesifik yang tercantum dalam monografi resmi. Pemilihan eksipien harus selalu selaras dengan profil pelepasan dan rute sediaan yang ditargetkan.',
       },
       {
         id: 'codex_formulation_sequence',
         worldId: 'alchemora',
-        domain: 'Formulation',
-        title: 'Pentingnya Urutan Proses Formulasi',
-        summary: 'Tahapan pencampuran dan waktu penambahan lubrikan memengaruhi kualitas akhir sediaan.',
+        domain: 'Formulasi',
+        title: 'Pengaruh Urutan Pencampuran Lubrikan pada Tablet',
+        summary: 'Magnesium Stearate ditambahkan di akhir sebelum kompresi dengan durasi pencampuran singkat.',
         details:
-          'Setiap tahap—mulai dari verifikasi bahan, pencampuran homogen, penambahan lubrikan di tahap akhir, hingga pencetakan—menentukan keseragaman dan kinerja sediaan.',
+          'Penambahan lubrikan pada tahap akhir memastikan gesekan pada cetakan berkurang tanpa mengorbankan kompaktibilitas granul maupun kecepatan hancurnya tablet.',
       },
     ],
   },
