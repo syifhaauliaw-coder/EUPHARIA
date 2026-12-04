@@ -2,6 +2,8 @@
 
 > **Unveiling the Adventure Behind Pharmacy** · *Where Pharmacy Meets Play*
 
+🌐 **Live Website (GitHub Pages):** https://syifhaauliaw-coder.github.io/EUPHARIA/
+
 Aplikasi web MVP **EUPHARIA** dibangun langsung berdasarkan PRD terstruktur (Bagian 0 s.d. 10) serta Visual Design System & Palet Warna resmi Eupharia.
 
 ## Cara Menjalankan
