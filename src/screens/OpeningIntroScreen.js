@@ -1,4 +1,4 @@
-// SCR-04: Opening Cinematic Film Animasi 60fps (Canvas + Parallax + 3D Pharmacrystal + Musik Orkestral)
+// SCR-04: Opening Cinematic 60fps — Tersinkronisasi Penuh dengan Narator Storyteller (Tak Pernah Memotong Suara!)
 import { CinematicFilmEngine } from '../engine/cinematicEngine.js';
 import { store } from '../state/store.js';
 import { sound } from '../state/sound.js';
@@ -10,22 +10,19 @@ export function renderOpeningIntroScreen(container) {
     <div class="screen-film-cinema">
       <canvas id="cinema-canvas" class="cinema-canvas"></canvas>
 
-      <!-- Subtle corner controls (NO Scene 1 / Scene 2 labels!) -->
       <div class="cinema-controls-top">
         <button class="cinema-btn" id="btn-cinema-pause">⏸ Jeda</button>
         <button class="cinema-btn" id="btn-cinema-skip">Lewati ⏭</button>
       </div>
 
-      <!-- Floating Film Title & Final CTA Overlay -->
       <div class="cinema-title-overlay" id="cinema-title-overlay">
         <h1 class="cinema-title" id="cinema-title"></h1>
-        <div class="cinema-subtitle-tag" id="cinema-subtag"></div>
+        <div class="cinema-subtitle-tag" id="cinema-subtag" style="display:none;"></div>
         <div class="cinema-cta-wrap" id="cinema-cta" style="display:none;">
           <button class="btn-sanctuary-confirm" id="btn-begin-journey">✦ Mulai Petualanganmu ▸</button>
         </div>
       </div>
 
-      <!-- Subtle Cinema Subtitle & Thin Hairline -->
       <div class="cinema-bottom">
         <p class="cinema-caption" id="cinema-caption"></p>
         <div class="cinema-hairline">
@@ -50,25 +47,33 @@ export function renderOpeningIntroScreen(container) {
       titleEl.textContent = act.title || '';
       titleEl.className = `cinema-title ${act.id === 'reveal' ? 'is-grand-reveal' : ''} ${act.title ? 'cinema-fade-in' : ''}`;
       subtagEl.textContent = act.subtitle || '';
-      subtagEl.style.display = act.subtitle ? 'block' : 'none';
+      subtagEl.style.display = act.subtitle ? 'inline-block' : 'none';
       captionEl.textContent = act.caption || '';
-      captionEl.style.opacity = act.caption ? '1' : '0';
+      captionEl.classList.toggle('is-visible', Boolean(act.caption));
 
-      // Synchronized cinematic SFX per act!
+      // Efek suara tersinkronisasi per babak
       if (act.id === 'imbalance') {
-        sound.error();
+        sound.playStormSwell();
       } else if (act.id === 'convergence') {
-        sound.sparkle();
+        sound.playConvergenceRise();
       } else if (act.id === 'reveal') {
         sound.fanfare();
         ctaEl.style.display = 'flex';
       } else if (act.crystal === 'pip-flight') {
-        sound.door();
+        sound.playKingdomWhoosh();
       }
 
+      // Narator selesai berbicara -> baru izinkan engine berpindah ke babak berikutnya!
+      const voEnabled = store.state?.settings?.voiceOverEnabled ?? true;
       if (act.caption) {
-        const voEnabled = store.state?.settings?.voiceOverEnabled ?? true;
-        sound.speak(act.caption, voEnabled);
+        sound.narrate(act.caption, {
+          enabled: voEnabled,
+          rate: act.rate ?? 0.86,
+          pitch: act.pitch ?? 0.85,
+          onDone: () => engine.notifySpeechFinished(act.id),
+        });
+      } else {
+        engine.notifySpeechFinished(act.id);
       }
     },
     onProgress: (ratio) => {
@@ -96,9 +101,10 @@ export function renderOpeningIntroScreen(container) {
     engine.setPaused(paused);
     pauseBtn.textContent = paused ? '▶ Lanjut' : '⏸ Jeda';
     if (paused) {
-      sound.stopSpeech();
+      sound.pauseSpeech();
       sound.stopAmbient();
     } else {
+      sound.resumeSpeech();
       sound.startAmbient('cinema');
     }
   });

@@ -1,13 +1,14 @@
-// EUPHARIA 60fps Real-Time Fantasy Film Cinematography Engine (HTML5 Canvas + Multi-Plane Parallax + 3D Pharmacrystal + Live VFX)
+// EUPHARIA 60fps Speech-Synchronized Fantasy Film Cinematography Engine
+// Adegan TIDAK pernah berpindah sebelum narator selesai berbicara + jeda napas musikal alami!
 import { getChibiSpriteSrc } from '../components/AvatarRenderer.js';
-
-export const FILM_DURATION = 48; // 48 detik film pembuka sinematik
 
 export const FILM_ACTS = [
   {
     id: 'overflight',
-    start: 0,
-    end: 8.5,
+    minDuration: 5.5,
+    breathAfterSpeech: 1.0,
+    rate: 0.85,
+    pitch: 0.85,
     bg: './assets/images/cinema_sanctuary.jpg',
     camStart: { zoom: 1.24, panX: -0.05, panY: -0.04 },
     camEnd: { zoom: 1.04, panX: 0.04, panY: 0.03 },
@@ -16,12 +17,14 @@ export const FILM_ACTS = [
     crystal: 'radiant',
     title: '',
     subtitle: '',
-    caption: 'Di balik cakrawala dunia biasa, terhampar Eupharia — negeri melayang tempat ilmu farmasi menjaga nyala kehidupan.',
+    caption: 'Di balik cakrawala dunia biasa, terhampar Eupharia. Negeri melayang tempat ilmu farmasi menjaga nyala kehidupan.',
   },
   {
     id: 'imbalance',
-    start: 8.5,
-    end: 16.5,
+    minDuration: 6.0,
+    breathAfterSpeech: 1.1,
+    rate: 0.83,
+    pitch: 0.8,
     bg: './assets/images/cinema_imbalance.jpg',
     camStart: { zoom: 1.04, panX: 0, panY: 0.02 },
     camEnd: { zoom: 1.26, panX: 0, panY: -0.04 },
@@ -30,26 +33,30 @@ export const FILM_ACTS = [
     crystal: 'shatter',
     title: 'The Great Imbalance',
     subtitle: '',
-    caption: 'Namun kekuatan misterius meredupkan The Pharmacrystal... memecah lima cahaya pengetahuannya ke penjuru langit!',
+    caption: 'Namun kekuatan misterius meredupkan The Pharmacrystal. Lima cahaya pengetahuannya pecah dan terpencar ke penjuru langit.',
   },
   {
     id: 'apothecaria',
-    start: 16.5,
-    end: 20.3,
+    minDuration: 4.0,
+    breathAfterSpeech: 0.85,
+    rate: 0.87,
+    pitch: 0.86,
     bg: './assets/images/world_apothecaria.jpg',
     camStart: { zoom: 1.16, panX: -0.07, panY: 0.01 },
-    camEnd: { zoom: 1.06, panX: 0.06, panY: -0.02 },
+    camEnd: { zoom: 1.05, panX: 0.06, panY: -0.02 },
     vfx: 'petals',
     accent: '#49A9A1',
     crystal: 'pip-flight',
     title: 'Apothecaria',
     subtitle: 'Therapeutics',
-    caption: 'Apothecaria — tempat seni penyembuhan memulihkan kehidupan.',
+    caption: 'Apothecaria. Tempat seni penyembuhan memulihkan kehidupan.',
   },
   {
     id: 'alchemora',
-    start: 20.3,
-    end: 24.1,
+    minDuration: 4.0,
+    breathAfterSpeech: 0.85,
+    rate: 0.87,
+    pitch: 0.86,
     bg: './assets/images/world_alchemora.jpg',
     camStart: { zoom: 1.06, panX: 0.07, panY: 0.02 },
     camEnd: { zoom: 1.18, panX: -0.05, panY: -0.02 },
@@ -58,26 +65,30 @@ export const FILM_ACTS = [
     crystal: 'pip-flight',
     title: 'Alchemora',
     subtitle: 'Formulation',
-    caption: 'Alchemora — tempat sains meracik bahan menjadi sediaan obat.',
+    caption: 'Alchemora. Tempat sains meracik bahan menjadi sediaan obat.',
   },
   {
     id: 'biovale',
-    start: 24.1,
-    end: 27.9,
+    minDuration: 4.0,
+    breathAfterSpeech: 0.85,
+    rate: 0.87,
+    pitch: 0.86,
     bg: './assets/images/world_biovale.jpg',
     camStart: { zoom: 1.18, panX: -0.05, panY: -0.03 },
-    camEnd: { zoom: 1.06, panX: 0.05, panY: 0.02 },
+    camEnd: { zoom: 1.05, panX: 0.05, panY: 0.02 },
     vfx: 'fireflies',
     accent: '#7BA87E',
     crystal: 'pip-flight',
     title: 'Biovale',
     subtitle: 'Life Sciences',
-    caption: 'Biovale — hutan bercahaya tempat rahasia kehidupan tersingkap.',
+    caption: 'Biovale. Hutan bercahaya tempat rahasia kehidupan tersingkap.',
   },
   {
     id: 'microterra',
-    start: 27.9,
-    end: 31.7,
+    minDuration: 4.0,
+    breathAfterSpeech: 0.85,
+    rate: 0.87,
+    pitch: 0.86,
     bg: './assets/images/world_microterra.jpg',
     camStart: { zoom: 1.08, panX: 0.06, panY: -0.02 },
     camEnd: { zoom: 1.2, panX: -0.06, panY: 0.02 },
@@ -86,26 +97,30 @@ export const FILM_ACTS = [
     crystal: 'pip-flight',
     title: 'Microterra',
     subtitle: 'Microorganisms',
-    caption: 'Microterra — alam tak kasatmata yang membentuk keseimbangan dunia.',
+    caption: 'Microterra. Alam tak kasatmata yang membentuk keseimbangan dunia.',
   },
   {
     id: 'veridica',
-    start: 31.7,
-    end: 35.5,
+    minDuration: 4.0,
+    breathAfterSpeech: 0.9,
+    rate: 0.87,
+    pitch: 0.86,
     bg: './assets/images/world_veridica.jpg',
     camStart: { zoom: 1.2, panX: -0.05, panY: 0.03 },
-    camEnd: { zoom: 1.06, panX: 0.05, panY: -0.03 },
+    camEnd: { zoom: 1.05, panX: 0.05, panY: -0.03 },
     vfx: 'prisms',
     accent: '#DCE6F5',
     crystal: 'pip-flight',
     title: 'Veridica',
     subtitle: 'Pharmaceutical Quality',
-    caption: 'Veridica — benteng presisi dan mutu yang melindungi setiap obat.',
+    caption: 'Veridica. Benteng presisi dan mutu yang melindungi setiap obat.',
   },
   {
     id: 'convergence',
-    start: 35.5,
-    end: 42.5,
+    minDuration: 5.5,
+    breathAfterSpeech: 1.1,
+    rate: 0.84,
+    pitch: 0.85,
     bg: './assets/images/hub_academy.jpg',
     camStart: { zoom: 1.22, panX: 0, panY: 0.04 },
     camEnd: { zoom: 1.03, panX: 0, panY: -0.02 },
@@ -114,12 +129,14 @@ export const FILM_ACTS = [
     crystal: 'awakening',
     title: 'Lima Kerajaan · Satu Takdir',
     subtitle: '',
-    caption: 'Kini giliranmu, Apprentice — satukan kembali lima cahaya ilmu pengetahuan dan pulihkan Eupharia!',
+    caption: 'Kini giliranmu, Apprentice. Satukan kembali lima cahaya ilmu pengetahuan dan pulihkan keseimbangan Eupharia.',
   },
   {
     id: 'reveal',
-    start: 42.5,
-    end: 48,
+    minDuration: 5.0,
+    breathAfterSpeech: 0.5,
+    rate: 0.85,
+    pitch: 0.88,
     bg: './assets/images/landing_bg.jpg',
     camStart: { zoom: 1.12, panX: 0, panY: 0 },
     camEnd: { zoom: 1.02, panX: 0, panY: -0.01 },
@@ -144,12 +161,15 @@ export class CinematicFilmEngine {
     this.appearance = appearance;
     this.callbacks = callbacks;
 
-    this.time = 0;
+    this.globalTime = 0;
+    this.actIndex = 0;
+    this.actElapsed = 0;
+    this.speechDone = false;
+    this.speechDoneAt = null;
     this.paused = false;
     this.finished = false;
     this.lastTs = null;
     this.rafId = null;
-    this.activeActId = null;
     this.prevAct = null;
     this.transitionProgress = 1;
 
@@ -185,7 +205,7 @@ export class CinematicFilmEngine {
     return Array.from({ length: count }, () => ({
       x: Math.random(),
       y: Math.random(),
-      z: 0.3 + Math.random() * 1.1, // parallax depth
+      z: 0.3 + Math.random() * 1.1,
       vx: (Math.random() - 0.5) * 0.04,
       vy: -0.02 - Math.random() * 0.05,
       size: 2 + Math.random() * 6,
@@ -212,20 +232,35 @@ export class CinematicFilmEngine {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  // Dipanggil dari OpeningIntroScreen tepat saat narator selesai membaca kalimat adegan aktif!
+  notifySpeechFinished(actId) {
+    const cur = FILM_ACTS[this.actIndex];
+    if (cur && cur.id === actId) {
+      this.speechDone = true;
+      this.speechDoneAt = this.actElapsed;
+    }
+  }
+
+  _enterAct(index) {
+    this.prevAct = index > 0 ? FILM_ACTS[index - 1] : null;
+    this.actIndex = index;
+    this.actElapsed = 0;
+    this.transitionProgress = this.prevAct ? 0 : 1;
+    const act = FILM_ACTS[this.actIndex];
+    this.speechDone = !act.caption;
+    this.speechDoneAt = !act.caption ? 0 : null;
+    this.callbacks.onActChange?.(act, index, FILM_ACTS.length);
+  }
+
   start() {
     this.lastTs = performance.now();
+    this._enterAct(0);
     const loop = (ts) => {
       const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
       this.lastTs = ts;
-      if (!this.paused && !this.finished) {
-        this.time += dt;
-        if (this.time >= FILM_DURATION) {
-          this.time = FILM_DURATION;
-          this.finished = true;
-          this.callbacks.onFinish?.();
-        }
+      if (!this.paused) {
+        this._update(dt);
       }
-      this._update(dt);
       this._draw();
       this.rafId = requestAnimationFrame(loop);
     };
@@ -241,28 +276,40 @@ export class CinematicFilmEngine {
     window.removeEventListener('resize', this._onResize);
   }
 
-  _currentAct() {
-    return (
-      FILM_ACTS.find((a) => this.time >= a.start && this.time < a.end) ||
-      FILM_ACTS[FILM_ACTS.length - 1]
-    );
-  }
-
   _update(dt) {
-    const act = this._currentAct();
-    if (act.id !== this.activeActId) {
-      this.prevAct = FILM_ACTS.find((a) => a.id === this.activeActId) || null;
-      this.activeActId = act.id;
-      this.transitionProgress = this.prevAct ? 0 : 1;
-      this.callbacks.onActChange?.(act);
-    }
-    if (this.transitionProgress < 1) {
-      this.transitionProgress = Math.min(1, this.transitionProgress + dt * 1.15);
+    this.globalTime += dt;
+    const act = FILM_ACTS[this.actIndex];
+
+    if (!this.finished) {
+      this.actElapsed += dt;
+      if (this.transitionProgress < 1) {
+        this.transitionProgress = Math.min(1, this.transitionProgress + dt * 1.05);
+      }
+
+      // Adegan hanya pindah jika:
+      // 1) Narator SUDAH selesai berbicara (speechDone === true)
+      // 2) Jeda napas musikal alami setelah suara selesai (breathAfterSpeech) telah terlewati
+      // 3) Durasi visual minimal adegan (minDuration) tercapai
+      const breathElapsed = this.speechDone && this.speechDoneAt !== null ? this.actElapsed - this.speechDoneAt : 0;
+      const readyToAdvance =
+        this.speechDone &&
+        this.actElapsed >= act.minDuration &&
+        breathElapsed >= (act.breathAfterSpeech || 0.8);
+
+      if (readyToAdvance) {
+        if (this.actIndex < FILM_ACTS.length - 1) {
+          this._enterAct(this.actIndex + 1);
+        } else {
+          this.finished = true;
+          this.callbacks.onFinish?.();
+        }
+      }
+
+      const actFrac = Math.min(0.98, this.actElapsed / Math.max(act.minDuration + 1.5, 4));
+      const overallProgress = (this.actIndex + actFrac) / FILM_ACTS.length;
+      this.callbacks.onProgress?.(this.finished ? 1 : overallProgress);
     }
 
-    this.callbacks.onProgress?.(this.time / FILM_DURATION);
-
-    // Update volumetric clouds & depth particles
     for (const c of this.clouds) {
       c.x += c.speed * dt;
       if (c.x > 1.35) c.x = -0.35;
@@ -272,7 +319,7 @@ export class CinematicFilmEngine {
       p.phase += dt * 2.2;
       if (act.vfx === 'petals') {
         p.x += (0.045 * p.z + Math.sin(p.phase) * 0.015) * dt;
-        p.y += (0.06 * p.z) * dt;
+        p.y += 0.06 * p.z * dt;
       } else if (act.vfx === 'storm') {
         const dx = 0.5 - p.x;
         const dy = 0.45 - p.y;
@@ -316,7 +363,7 @@ export class CinematicFilmEngine {
   }
 
   _interpCam(act, tNorm) {
-    const e = easeInOutCubic(tNorm);
+    const e = easeInOutCubic(Math.min(1, tNorm));
     return {
       zoom: act.camStart.zoom + (act.camEnd.zoom - act.camStart.zoom) * e,
       panX: act.camStart.panX + (act.camEnd.panX - act.camStart.panX) * e,
@@ -328,93 +375,82 @@ export class CinematicFilmEngine {
     const ctx = this.ctx;
     const w = this.w;
     const h = this.h;
-    const act = this._currentAct();
-    const actDur = Math.max(0.1, act.end - act.start);
-    const localT = (this.time - act.start) / actDur;
+    const act = FILM_ACTS[this.actIndex];
+    // Kamera bergerak mulus sepanjang durasi aktual adegan (berlanjut halus bila narasi lebih panjang)
+    const camSpan = Math.max(act.minDuration + 2.2, 6.5);
+    const localT = Math.min(1, this.actElapsed / camSpan);
 
     ctx.fillStyle = '#12081f';
     ctx.fillRect(0, 0, w, h);
 
-    // 1. Outgoing scene (for seamless transition overlap)
     if (this.prevAct && this.transitionProgress < 1) {
-      const prevImg = this.images[this.prevAct.bg];
-      this._drawCoverImage(prevImg, this.prevAct.camEnd, 1);
+      this._drawCoverImage(this.images[this.prevAct.bg], this.prevAct.camEnd, 1);
     }
 
-    // 2. Active scene with live camera tracking & storm shake
     const cam = this._interpCam(act, localT);
-    const shake = act.vfx === 'storm' && localT > 0.2 && localT < 0.85 ? 8 * Math.sin(localT * Math.PI) : 0;
+    const shake = act.vfx === 'storm' && localT > 0.18 && localT < 0.88 ? 7 * Math.sin(localT * Math.PI) : 0;
     this._drawCoverImage(this.images[act.bg], cam, easeInOutCubic(this.transitionProgress), shake);
 
-    // 3. Atmospheric color grading & volumetric god-rays
-    this._drawAtmosphere(act, localT);
-
-    // 4. Drifting foreground clouds (multi-plane parallax!)
+    this._drawAtmosphere(act);
     this._drawClouds(act);
 
-    // 5. Act-specific hero cinematography (3D Pharmacrystal, Lightning, Flying Pip, Hero Chibi Apprentice, Energy Ribbons!)
     if (act.crystal === 'radiant') {
-      this._draw3DCrystal(w * 0.5, h * 0.43, Math.min(w, h) * 0.14, this.time, '#D6B66C', 1, false);
+      this._draw3DCrystal(w * 0.5, h * 0.42, Math.min(w, h) * 0.14, this.globalTime, '#D6B66C', 1, false);
     } else if (act.crystal === 'shatter') {
-      this._drawStormLightning(localT);
-      const cracked = localT > 0.42;
-      this._draw3DCrystal(w * 0.5, h * 0.44, Math.min(w, h) * 0.15, this.time * 1.4, '#C18EBE', cracked ? 0.35 : 0.85, cracked);
-      if (cracked) this._drawScatteringShards((localT - 0.42) / 0.58);
+      this._drawStormLightning();
+      const cracked = localT > 0.38;
+      this._draw3DCrystal(w * 0.5, h * 0.43, Math.min(w, h) * 0.15, this.globalTime * 1.4, '#C18EBE', cracked ? 0.35 : 0.85, cracked);
+      if (cracked) this._drawScatteringShards(Math.min(1, (localT - 0.38) / 0.62));
     } else if (act.crystal === 'pip-flight') {
       this._drawFlyingPip(localT, act.accent);
     } else if (act.crystal === 'awakening') {
       this._drawConvergenceRibbons(localT);
-      this._draw3DCrystal(w * 0.5, h * 0.36, Math.min(w, h) * 0.14, this.time * 1.6, '#D6B66C', 0.4 + localT * 0.8, false);
-      this._drawHeroApprenticeAndPip(localT);
+      this._draw3DCrystal(w * 0.5, h * 0.34, Math.min(w, h) * 0.135, this.globalTime * 1.6, '#D6B66C', 0.45 + localT * 0.75, false);
+      this._drawHeroApprentice(localT);
     } else if (act.crystal === 'title-crest') {
       this._drawTitleHalo(localT);
     }
 
-    // 6. Depth-of-field bokeh & ecosystem particles
     this._drawParticles(act);
 
-    // 7. Anamorphic light-flare wipe during transitions (cinematic movie feel!)
     if (this.transitionProgress < 1) {
       this._drawLightFlareWipe(this.transitionProgress, act.accent);
     }
 
-    // 8. Subtle 2.39:1 cinema letterbox bars & vignette
-    const barH = Math.max(26, h * 0.065);
+    const barH = Math.max(24, h * 0.06);
     ctx.fillStyle = 'rgba(11, 5, 20, 0.88)';
     ctx.fillRect(0, 0, w, barH);
     ctx.fillRect(0, h - barH, w, barH);
   }
 
-  _drawAtmosphere(act, localT) {
+  _drawAtmosphere(act) {
     const ctx = this.ctx;
     const w = this.w;
     const h = this.h;
-
-    const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, h * 0.12, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+    const grad = ctx.createRadialGradient(w * 0.5, h * 0.44, h * 0.1, w * 0.5, h * 0.5, Math.max(w, h) * 0.74);
     if (act.vfx === 'storm') {
-      grad.addColorStop(0, 'rgba(65, 22, 92, 0.15)');
-      grad.addColorStop(1, 'rgba(12, 4, 24, 0.82)');
+      grad.addColorStop(0, 'rgba(58, 20, 88, 0.2)');
+      grad.addColorStop(1, 'rgba(12, 4, 24, 0.84)');
     } else if (act.vfx === 'reveal') {
-      grad.addColorStop(0, 'rgba(36, 17, 61, 0.36)');
-      grad.addColorStop(1, 'rgba(20, 8, 36, 0.8)');
+      grad.addColorStop(0, 'rgba(32, 14, 54, 0.42)');
+      grad.addColorStop(1, 'rgba(16, 7, 30, 0.82)');
     } else {
-      grad.addColorStop(0, 'rgba(250, 241, 248, 0.06)');
-      grad.addColorStop(1, 'rgba(24, 11, 42, 0.62)');
+      grad.addColorStop(0, 'rgba(26, 12, 44, 0.18)');
+      grad.addColorStop(1, 'rgba(18, 8, 34, 0.7)');
     }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Sweeping volumetric god-rays in bright acts
     if (act.vfx === 'dawn' || act.vfx === 'convergence' || act.vfx === 'reveal') {
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
       for (let i = 0; i < 4; i++) {
-        const angle = -0.35 + i * 0.22 + Math.sin(this.time * 0.4 + i) * 0.06;
+        const angle = -0.35 + i * 0.22 + Math.sin(this.globalTime * 0.4 + i) * 0.06;
         ctx.save();
         ctx.translate(w * (0.25 + i * 0.18), -h * 0.1);
         ctx.rotate(angle);
         const rg = ctx.createLinearGradient(0, 0, 0, h * 1.3);
-        rg.addColorStop(0, 'rgba(242, 232, 213, 0.22)');
+        rg.addColorStop(0, 'rgba(242, 232, 213, 0.2)');
         rg.addColorStop(1, 'rgba(214, 182, 108, 0)');
         ctx.fillStyle = rg;
         ctx.fillRect(-55, 0, 110, h * 1.3);
@@ -434,7 +470,7 @@ export class CinematicFilmEngine {
       const ry = 48 * c.scale;
       const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, rx);
       const tint = act.vfx === 'storm' ? '92, 54, 128' : '250, 241, 248';
-      g.addColorStop(0, `rgba(${tint}, 0.22)`);
+      g.addColorStop(0, `rgba(${tint}, 0.2)`);
       g.addColorStop(1, `rgba(${tint}, 0)`);
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -447,14 +483,12 @@ export class CinematicFilmEngine {
   _draw3DCrystal(cx, cy, r, t, accent, glowAlpha, cracked) {
     const ctx = this.ctx;
     const rot = t * 0.9;
-    const bob = Math.sin(t * 2.1) * 7;
-    cy += bob;
+    cy += Math.sin(t * 2.1) * 7;
 
     ctx.save();
-    // Outer halo
     ctx.globalCompositeOperation = 'screen';
     const halo = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 2.4);
-    halo.addColorStop(0, `rgba(255, 250, 240, ${0.75 * glowAlpha})`);
+    halo.addColorStop(0, `rgba(255, 250, 240, ${0.72 * glowAlpha})`);
     halo.addColorStop(0.35, accent + (glowAlpha > 0.6 ? '88' : '44'));
     halo.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = halo;
@@ -462,25 +496,19 @@ export class CinematicFilmEngine {
     ctx.arc(cx, cy, r * 2.4, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3D Octahedron projection
     const top = { x: cx, y: cy - r * 1.15 };
     const bot = { x: cx, y: cy + r * 1.15 };
     const mid = [];
     for (let i = 0; i < 4; i++) {
       const a = rot + (i * Math.PI) / 2;
-      mid.push({
-        x: cx + Math.cos(a) * r * 0.68,
-        y: cy + Math.sin(a) * r * 0.2,
-        z: Math.sin(a),
-      });
+      mid.push({ x: cx + Math.cos(a) * r * 0.68, y: cy + Math.sin(a) * r * 0.2, z: Math.sin(a) });
     }
 
     ctx.globalCompositeOperation = 'source-over';
     for (let i = 0; i < 4; i++) {
       const p1 = mid[i];
       const p2 = mid[(i + 1) % 4];
-      const shade = 0.55 + ((p1.z + p2.z) * 0.22);
-      // Upper facet
+      const shade = 0.55 + (p1.z + p2.z) * 0.22;
       ctx.beginPath();
       ctx.moveTo(top.x, top.y);
       ctx.lineTo(p1.x, p1.y);
@@ -494,7 +522,6 @@ export class CinematicFilmEngine {
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
-      // Lower facet
       ctx.beginPath();
       ctx.moveTo(bot.x, bot.y);
       ctx.lineTo(p1.x, p1.y);
@@ -507,7 +534,6 @@ export class CinematicFilmEngine {
       ctx.stroke();
     }
 
-    // Golden orbital rune ring
     ctx.strokeStyle = `rgba(214, 182, 108, ${0.72 * glowAlpha})`;
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -516,15 +542,15 @@ export class CinematicFilmEngine {
     ctx.restore();
   }
 
-  _drawStormLightning(localT) {
-    if (Math.sin(this.time * 13) < 0.72) return;
+  _drawStormLightning() {
+    if (Math.sin(this.globalTime * 13) < 0.74) return;
     const ctx = this.ctx;
     ctx.save();
     ctx.strokeStyle = '#F5D6FF';
     ctx.shadowColor = '#C18EBE';
     ctx.shadowBlur = 18;
     ctx.lineWidth = 2.6;
-    let lx = this.w * (0.25 + ((Math.floor(this.time * 7) * 37) % 50) / 100);
+    let lx = this.w * (0.25 + ((Math.floor(this.globalTime * 7) * 37) % 50) / 100);
     let ly = 0;
     ctx.beginPath();
     ctx.moveTo(lx, ly);
@@ -541,14 +567,13 @@ export class CinematicFilmEngine {
     const ctx = this.ctx;
     const e = easeInOutCubic(p);
     const cx = this.w * 0.5;
-    const cy = this.h * 0.44;
+    const cy = this.h * 0.43;
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     for (const sh of this.shards) {
       const dist = e * Math.max(this.w, this.h) * 0.62 * sh.spd;
       const sx = cx + Math.cos(sh.ang) * dist;
       const sy = cy + Math.sin(sh.ang) * dist;
-      // Glowing comet trail
       const g = ctx.createLinearGradient(cx + Math.cos(sh.ang) * dist * 0.55, cy + Math.sin(sh.ang) * dist * 0.55, sx, sy);
       g.addColorStop(0, 'rgba(0,0,0,0)');
       g.addColorStop(1, sh.col);
@@ -571,26 +596,23 @@ export class CinematicFilmEngine {
     const ctx = this.ctx;
     const pipImg = this.images['./assets/images/pip_portrait.jpg'];
     const px = this.w * (0.12 + localT * 0.76);
-    const py = this.h * (0.56 + Math.sin(localT * Math.PI * 2.5) * 0.08);
-    const r = 34;
+    const py = this.h * (0.58 + Math.sin(localT * Math.PI * 2.5) * 0.07);
+    const r = 32;
 
     ctx.save();
-    // Stardust flight ribbon behind Pip
     ctx.globalCompositeOperation = 'screen';
     for (let i = 1; i <= 14; i++) {
       const bt = Math.max(0, localT - i * 0.022);
       const tx = this.w * (0.12 + bt * 0.76);
-      const ty = this.h * (0.56 + Math.sin(bt * Math.PI * 2.5) * 0.08);
+      const ty = this.h * (0.58 + Math.sin(bt * Math.PI * 2.5) * 0.07);
       ctx.fillStyle = accent;
-      ctx.globalAlpha = (1 - i / 15) * 0.6;
+      ctx.globalAlpha = (1 - i / 15) * 0.58;
       ctx.beginPath();
       ctx.arc(tx, ty, 12 * (1 - i / 16), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
-
-    // Glowing Pip medallion
     ctx.shadowColor = accent;
     ctx.shadowBlur = 24;
     ctx.beginPath();
@@ -612,11 +634,11 @@ export class CinematicFilmEngine {
   _drawConvergenceRibbons(localT) {
     const ctx = this.ctx;
     const cx = this.w * 0.5;
-    const cy = this.h * 0.36;
+    const cy = this.h * 0.34;
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
-    this.shards.forEach((sh, i) => {
-      const a0 = sh.ang + this.time * 0.5;
+    this.shards.forEach((sh) => {
+      const a0 = sh.ang + this.globalTime * 0.5;
       const startR = Math.max(this.w, this.h) * 0.65 * (1 - localT * 0.75);
       const sx = cx + Math.cos(a0) * startR;
       const sy = cy + Math.sin(a0) * startR;
@@ -634,21 +656,21 @@ export class CinematicFilmEngine {
     ctx.restore();
   }
 
-  _drawHeroApprenticeAndPip(localT) {
+  _drawHeroApprentice(localT) {
     const ctx = this.ctx;
     const heroImg = this.images[getChibiSpriteSrc(this.appearance)];
     if (!heroImg || !heroImg.complete || heroImg.naturalWidth === 0) return;
 
     const e = easeInOutCubic(Math.min(1, localT * 1.6));
-    const targetH = Math.min(250, this.h * 0.42);
+    const targetH = Math.min(230, this.h * 0.38);
     const targetW = (heroImg.naturalWidth / heroImg.naturalHeight) * targetH;
     const hx = this.w * 0.5 - targetW * 0.5;
-    const hy = this.h * 0.83 - targetH + (1 - e) * 34 + Math.sin(this.time * 2.5) * 4;
+    const hy = this.h * 0.78 - targetH + (1 - e) * 32 + Math.sin(this.globalTime * 2.5) * 4;
 
     ctx.save();
     ctx.globalAlpha = e;
     ctx.shadowColor = '#D6B66C';
-    ctx.shadowBlur = 28;
+    ctx.shadowBlur = 26;
     ctx.drawImage(heroImg, hx, hy, targetW, targetH);
     ctx.restore();
   }
@@ -661,8 +683,8 @@ export class CinematicFilmEngine {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, r * 1.8);
-    g.addColorStop(0, 'rgba(255, 248, 224, 0.55)');
-    g.addColorStop(0.45, 'rgba(214, 182, 108, 0.25)');
+    g.addColorStop(0, 'rgba(255, 248, 224, 0.42)');
+    g.addColorStop(0.45, 'rgba(214, 182, 108, 0.2)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -714,12 +736,12 @@ export class CinematicFilmEngine {
 
   _drawLightFlareWipe(progress, accent) {
     const ctx = this.ctx;
-    const bell = Math.sin(progress * Math.PI); // peaks cleanly at 0.5
+    const bell = Math.sin(progress * Math.PI);
     const fx = progress * this.w;
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     const g = ctx.createRadialGradient(fx, this.h * 0.5, 10, fx, this.h * 0.5, this.w * 0.42);
-    g.addColorStop(0, `rgba(255, 250, 238, ${0.75 * bell})`);
+    g.addColorStop(0, `rgba(255, 250, 238, ${0.72 * bell})`);
     g.addColorStop(0.4, accent + '66');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g;
