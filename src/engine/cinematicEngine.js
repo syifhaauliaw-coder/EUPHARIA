@@ -395,8 +395,8 @@ export class CinematicFilmEngine {
       grad.addColorStop(0, 'rgba(65, 22, 92, 0.15)');
       grad.addColorStop(1, 'rgba(12, 4, 24, 0.82)');
     } else if (act.vfx === 'reveal') {
-      grad.addColorStop(0, 'rgba(214, 182, 108, 0.24)');
-      grad.addColorStop(1, 'rgba(28, 12, 48, 0.72)');
+      grad.addColorStop(0, 'rgba(36, 17, 61, 0.36)');
+      grad.addColorStop(1, 'rgba(20, 8, 36, 0.8)');
     } else {
       grad.addColorStop(0, 'rgba(250, 241, 248, 0.06)');
       grad.addColorStop(1, 'rgba(24, 11, 42, 0.62)');

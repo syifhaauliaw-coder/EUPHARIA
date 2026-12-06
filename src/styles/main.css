@@ -3985,16 +3985,28 @@ button:disabled {
   font-family: var(--font-display);
   font-size: clamp(2.1rem, 5.4vw, 4.1rem);
   letter-spacing: 0.1em;
-  color: var(--champagne);
-  text-shadow: 0 4px 28px rgba(214, 182, 108, 0.85);
+  color: #FFFDF7;
+  -webkit-text-stroke: 1.2px rgba(36, 17, 61, 0.78);
+  text-shadow:
+    0 3px 0 rgba(36, 17, 61, 0.92),
+    0 6px 22px rgba(20, 8, 36, 0.95),
+    0 0 32px rgba(89, 52, 119, 0.85),
+    0 0 18px rgba(214, 182, 108, 0.75);
 }
 
 .cinema-subtitle-tag {
-  font-size: 1.1rem;
-  letter-spacing: 0.14em;
-  color: var(--gold);
-  font-weight: 700;
+  font-size: clamp(0.88rem, 1.5vw, 1.08rem);
+  letter-spacing: 0.16em;
+  color: #FFF5D6;
+  font-weight: 800;
   text-transform: uppercase;
+  background: rgba(28, 12, 48, 0.8);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(214, 182, 108, 0.85);
+  border-radius: 999px;
+  padding: 7px 22px;
+  box-shadow: 0 6px 22px rgba(14, 6, 26, 0.75);
+  text-shadow: 0 2px 6px rgba(14, 6, 26, 0.95);
 }
 
 .cinema-fade-in {
@@ -5968,7 +5980,13 @@ button:disabled {
 .cinema-title.is-grand-reveal {
   font-size: clamp(2.8rem, 7.5vw, 5.2rem);
   letter-spacing: 0.14em;
-  text-shadow: 0 0 34px rgba(214, 182, 108, 0.95), 0 6px 26px rgba(33, 19, 47, 0.9);
+  color: #FFFDF7;
+  -webkit-text-stroke: 1.6px rgba(36, 17, 61, 0.86);
+  text-shadow:
+    0 4px 0 rgba(36, 17, 61, 0.95),
+    0 8px 28px rgba(18, 7, 32, 0.98),
+    0 0 38px rgba(214, 182, 108, 0.9),
+    0 0 60px rgba(89, 52, 119, 0.8);
 }
 
 /* Make Chibi Walking Actor Slightly Taller & Richer Inside Explorable Rooms */
