@@ -4527,3 +4527,857 @@ button:disabled {
   .kingdom-thumb-strip { grid-template-columns: repeat(3, 1fr); }
   .lobby-banner-overlay { grid-template-columns: 1fr; }
 }
+
+
+/* =====================================================================
+   EUPHARIA LIVING FANTASY WORLD ENGINE STYLES (Major Overhaul A – K)
+   ===================================================================== */
+
+/* ---------- Character Idle Breathing, Blinking & Walking Animations (Bagian B & H) ---------- */
+.char-state-idle .char-body-rig {
+  animation: charBreathe 3.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.char-state-idle .char-cape {
+  animation: capeSway 4.2s ease-in-out infinite;
+  transform-origin: 110px 148px;
+}
+
+.char-eye-blink {
+  animation: eyeBlink 4.8s infinite;
+  transform-origin: center 98px;
+}
+
+.floating-pin {
+  animation: pinHover 2.6s ease-in-out infinite;
+}
+
+.char-state-walking .char-body-rig {
+  animation: walkBounce 0.36s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.char-state-walking .char-leg-left {
+  animation: legStrideA 0.36s ease-in-out infinite;
+  transform-origin: 98px 244px;
+}
+
+.char-state-walking .char-leg-right {
+  animation: legStrideB 0.36s ease-in-out infinite;
+  transform-origin: 122px 244px;
+}
+
+.char-state-walking .char-arm-left {
+  animation: legStrideB 0.36s ease-in-out infinite;
+  transform-origin: 76px 154px;
+}
+
+.char-state-walking .char-arm-right {
+  animation: legStrideA 0.36s ease-in-out infinite;
+  transform-origin: 144px 154px;
+}
+
+.char-state-walking .char-cape {
+  animation: capeSway 0.72s ease-in-out infinite;
+  transform-origin: 110px 148px;
+}
+
+@keyframes charBreathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2.2px) scaleY(1.012); }
+}
+
+@keyframes eyeBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes capeSway {
+  0%, 100% { transform: skewX(0deg); }
+  50% { transform: skewX(2.4deg); }
+}
+
+@keyframes walkBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5.5px); }
+}
+
+@keyframes legStrideA {
+  0%, 100% { transform: rotate(-11deg); }
+  50% { transform: rotate(11deg); }
+}
+
+@keyframes legStrideB {
+  0%, 100% { transform: rotate(11deg); }
+  50% { transform: rotate(-11deg); }
+}
+
+@keyframes pinHover {
+  0%, 100% { transform: translate(168px, 82px); }
+  50% { transform: translate(168px, 76px); }
+}
+
+/* ---------- Full-Screen Explorable World & Rooms (Bagian A, C, G, I) ---------- */
+.screen-hub-world,
+.screen-lobby-world,
+.screen-worldmap-full,
+.screen-gameplay-full {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--black-plum);
+}
+
+.world-host-fill,
+.gameplay-stage-full {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.world-stage-full {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.explorer-viewport-full {
+  position: relative;
+  flex: 1;
+  min-height: calc(100vh - 64px);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.explorer-env-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(33, 19, 47, 0.04) 35%, rgba(24, 12, 38, 0.56) 100%);
+  pointer-events: none;
+}
+
+/* Radiant World Restoration Beams after Completing a Mission */
+.restored-sunbeams {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    conic-gradient(from 185deg at 50% -10%, transparent 0deg, rgba(214, 182, 108, 0.28) 14deg, transparent 28deg, rgba(250, 241, 248, 0.24) 44deg, transparent 60deg, rgba(214, 182, 108, 0.26) 76deg, transparent 92deg);
+  animation: sunbeamPulse 5s ease-in-out infinite alternate;
+}
+
+@keyframes sunbeamPulse {
+  from { opacity: 0.55; }
+  to { opacity: 0.95; }
+}
+
+/* Ambient Drifting Petals / Arcane Sparks */
+.ambient-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.ambient-particles span {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.78;
+}
+
+.particles-petals span {
+  width: 9px;
+  height: 7px;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, #FAF1F8, #EBC9E2, #D6B66C);
+  box-shadow: 0 0 8px rgba(250, 241, 248, 0.7);
+  top: -10%;
+  animation: petalDrift 9s linear infinite;
+}
+
+.particles-arcane span {
+  width: 6px;
+  height: 6px;
+  background: #A4D9D1;
+  box-shadow: 0 0 12px #49A9A1, 0 0 18px #D6B66C;
+  bottom: -6%;
+  animation: moteRise 7.5s ease-in-out infinite;
+}
+
+.ambient-particles span:nth-child(1) { left: 8%; animation-delay: 0s; animation-duration: 8s; }
+.ambient-particles span:nth-child(2) { left: 19%; animation-delay: 1.4s; animation-duration: 10s; }
+.ambient-particles span:nth-child(3) { left: 31%; animation-delay: 2.8s; animation-duration: 7.5s; }
+.ambient-particles span:nth-child(4) { left: 44%; animation-delay: 0.7s; animation-duration: 9.5s; }
+.ambient-particles span:nth-child(5) { left: 56%; animation-delay: 3.3s; animation-duration: 8.4s; }
+.ambient-particles span:nth-child(6) { left: 68%; animation-delay: 1.9s; animation-duration: 10.5s; }
+.ambient-particles span:nth-child(7) { left: 79%; animation-delay: 0.4s; animation-duration: 8.8s; }
+.ambient-particles span:nth-child(8) { left: 89%; animation-delay: 2.3s; animation-duration: 9.2s; }
+.ambient-particles span:nth-child(9) { left: 25%; animation-delay: 4.1s; animation-duration: 11s; }
+.ambient-particles span:nth-child(10) { left: 63%; animation-delay: 4.8s; animation-duration: 8.2s; }
+
+@keyframes petalDrift {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.85; }
+  88% { opacity: 0.75; }
+  100% { transform: translate(80px, 105vh) rotate(320deg); opacity: 0; }
+}
+
+/* Smooth Magical Door-Opening Transition Veil */
+.door-transition-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  background: radial-gradient(circle, var(--royal-purple), var(--black-plum));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.door-transition-veil.is-closing {
+  opacity: 0.96;
+}
+
+/* Minimal Floating Location & Quest Pill (NOT a box header) */
+.floating-world-header {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: min(560px, 72vw);
+  pointer-events: none;
+}
+
+.fw-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  background: rgba(33, 19, 47, 0.78);
+  backdrop-filter: blur(8px);
+  color: var(--champagne);
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius-pill);
+  padding: 5px 15px;
+  font-weight: 800;
+  font-size: 0.88rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.fw-quest {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(89, 52, 119, 0.78);
+  backdrop-filter: blur(8px);
+  color: var(--pearl);
+  border: 1px solid rgba(214, 182, 108, 0.65);
+  border-radius: var(--radius-pill);
+  padding: 5px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.fw-quest span { color: var(--gold); }
+
+/* In-World Interactive Entities: Objects, Doors, Characters */
+.world-entity {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: none;
+  border: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  z-index: 7;
+  color: var(--champagne);
+}
+
+.world-entity:hover {
+  transform: translate(-50%, -54%) scale(1.07);
+  z-index: 10;
+}
+
+.entity-obj-orb,
+.door-arch {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.65rem;
+  background: radial-gradient(circle, rgba(250, 241, 248, 0.92), rgba(150, 115, 200, 0.82));
+  border: 2.5px solid var(--dusty-pink);
+  box-shadow: 0 8px 22px rgba(24, 12, 38, 0.55);
+}
+
+.entity-door .door-arch {
+  border-radius: 28px 28px 12px 12px;
+  background: linear-gradient(165deg, rgba(89, 52, 119, 0.9), rgba(33, 19, 47, 0.92));
+  border-color: var(--gold);
+}
+
+.world-entity.is-active .entity-obj-orb,
+.world-entity.is-active .door-arch {
+  border-color: var(--gold);
+  box-shadow: 0 0 26px rgba(214, 182, 108, 0.95), 0 8px 20px rgba(0, 0, 0, 0.5);
+  animation: entityPulse 2s ease-in-out infinite;
+}
+
+.world-entity.is-done .entity-obj-orb {
+  background: radial-gradient(circle, #E6F7F1, #49A9A1);
+  border-color: var(--mint);
+}
+
+.entity-sparkle,
+.entity-quest-mark {
+  position: absolute;
+  top: -10px;
+  right: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--deep-purple);
+  font-weight: 900;
+  font-size: 0.78rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+}
+
+.entity-char-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  overflow: hidden;
+  background: var(--pearl);
+  box-shadow: 0 8px 24px rgba(24, 12, 38, 0.65), 0 0 18px rgba(214, 182, 108, 0.55);
+}
+
+.entity-char-ring img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.entity-nametag {
+  background: rgba(33, 19, 47, 0.85);
+  backdrop-filter: blur(6px);
+  color: var(--champagne);
+  border: 1px solid rgba(214, 182, 108, 0.65);
+  border-radius: var(--radius-pill);
+  padding: 3px 11px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes entityPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+/* Full-Body Walking Player Actor & Pip Companion */
+.world-player-actor {
+  position: absolute;
+  transform: translate(-50%, -78%) scale(var(--depth-scale, 1));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 9;
+  pointer-events: none;
+  transition: transform 0.12s linear;
+}
+
+.actor-sprite-wrap {
+  width: 96px;
+  height: 140px;
+  filter: drop-shadow(0 10px 14px rgba(20, 10, 34, 0.58));
+  transition: transform 0.14s ease;
+}
+
+.actor-sprite-wrap.is-facing-left {
+  transform: scaleX(-1);
+}
+
+.actor-sprite-wrap .avatar-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.actor-nameplate {
+  margin-top: -4px;
+  background: rgba(36, 17, 61, 0.86);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.world-pip-companion {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid var(--gold);
+  overflow: hidden;
+  box-shadow: 0 0 18px rgba(214, 197, 240, 0.9), 0 6px 14px rgba(0, 0, 0, 0.45);
+  z-index: 8;
+  pointer-events: none;
+  animation: floatPip 2.2s infinite ease-in-out;
+}
+
+.world-pip-companion img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.exp-extra-slot {
+  pointer-events: auto;
+}
+
+.room-quick-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: rgba(33, 19, 47, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(214, 182, 108, 0.55);
+  border-radius: var(--radius-pill);
+  padding: 5px 8px;
+}
+
+.rqs-pill {
+  background: rgba(250, 241, 248, 0.14);
+  color: var(--champagne);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.rqs-pill.is-here {
+  background: var(--orchid);
+  border-color: var(--gold);
+}
+
+.rqs-pill.is-done {
+  color: var(--mint);
+}
+
+/* ---------- Full-Screen Fantasy Continent Map (Bagian D) ---------- */
+.full-continent-stage {
+  position: relative;
+  flex: 1;
+  min-height: calc(100vh - 64px);
+  overflow: hidden;
+  background: var(--deep-purple);
+}
+
+.continent-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease, filter 0.5s ease;
+}
+
+.continent-bg-img.is-focused {
+  transform: scale(1.04);
+  filter: saturate(1.1);
+}
+
+.continent-atmosphere {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 40%, rgba(28, 13, 46, 0.52) 100%);
+  pointer-events: none;
+}
+
+.map-clouds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mcloud {
+  position: absolute;
+  width: 320px;
+  height: 90px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(250, 241, 248, 0.34), transparent 70%);
+  filter: blur(18px);
+  animation: cloudDrift 34s linear infinite;
+}
+
+.mcloud.c1 { top: 8%; left: -20%; animation-duration: 38s; }
+.mcloud.c2 { top: 48%; left: -30%; animation-duration: 46s; animation-delay: -12s; }
+.mcloud.c3 { bottom: 12%; left: -15%; animation-duration: 32s; animation-delay: -20s; }
+
+@keyframes cloudDrift {
+  from { transform: translateX(0); }
+  to { transform: translateX(145vw); }
+}
+
+.continent-paths-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.continent-floating-title {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  text-align: center;
+  background: rgba(33, 19, 47, 0.78);
+  backdrop-filter: blur(8px);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-pill);
+  padding: 7px 22px;
+  color: var(--champagne);
+  box-shadow: var(--shadow-deep);
+}
+
+.continent-floating-title span {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.96rem;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.continent-floating-title small {
+  font-size: 0.76rem;
+  color: var(--soft-lilac);
+}
+
+.continent-crest {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: none;
+  border: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  z-index: 6;
+}
+
+.continent-crest:hover,
+.continent-crest.is-selected {
+  transform: translate(-50%, -54%) scale(1.12);
+  z-index: 12;
+}
+
+.crest-ripple {
+  position: absolute;
+  top: -6px;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: 2.5px solid var(--gold);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.continent-crest.is-selected .crest-ripple,
+.continent-crest.is-glow-target .crest-ripple {
+  animation: pinRipple 1.6s infinite;
+}
+
+.crest-medallion {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(24, 12, 38, 0.65), 0 0 20px var(--w-accent);
+  background: var(--deep-purple);
+}
+
+.continent-crest.is-locked .crest-medallion {
+  border-color: var(--lavender);
+  box-shadow: 0 8px 18px rgba(24, 12, 38, 0.55);
+}
+
+.crest-medallion img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.continent-crest.is-locked .crest-medallion img {
+  filter: grayscale(0.45) brightness(0.68);
+}
+
+.crest-badge {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: rgba(33, 19, 47, 0.78);
+  font-size: 0.9rem;
+  padding: 2px 0;
+}
+
+.crest-banner {
+  background: rgba(33, 19, 47, 0.88);
+  backdrop-filter: blur(6px);
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius-pill);
+  padding: 4px 13px;
+  color: var(--champagne);
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  box-shadow: var(--shadow-soft);
+}
+
+.crest-banner strong { font-size: 0.84rem; }
+.crest-banner small { font-size: 0.68rem; color: var(--gold); }
+
+/* Floating Kingdom Preview Medallion Overlay */
+.floating-kingdom-drawer {
+  position: absolute;
+  right: 22px;
+  bottom: 22px;
+  width: min(370px, 92vw);
+  z-index: 20;
+  background: rgba(250, 241, 248, 0.95);
+  backdrop-filter: blur(14px);
+  border: 3px solid var(--gold);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--shadow-deep);
+}
+
+.drawer-dismiss-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  background: rgba(33, 19, 47, 0.82);
+  color: var(--champagne);
+  font-weight: 800;
+}
+
+.fkd-visual {
+  position: relative;
+  height: 184px;
+  overflow: hidden;
+}
+
+.fkd-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fkd-visual.is-locked-hero img {
+  filter: grayscale(0.35) brightness(0.66);
+}
+
+.fkd-visual-shade {
+  position: absolute;
+  inset: 0;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  background: linear-gradient(to top, rgba(33, 19, 47, 0.9), transparent 65%);
+  color: var(--champagne);
+}
+
+.fkd-visual-shade h2 {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+}
+
+.fkd-visual-shade small {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.fkd-body {
+  padding: 14px 16px 16px;
+}
+
+.fkd-tagline {
+  margin: 0 0 6px;
+  font-style: italic;
+  font-weight: 700;
+  color: var(--royal-purple);
+  font-size: 0.88rem;
+}
+
+.fkd-desc {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--deep-purple);
+}
+
+.fkd-enter-btn {
+  width: 100%;
+}
+
+/* ---------- Fullscreen Gameplay Puzzle Stage & Clean Medicine Vials (Bagian F & E) ---------- */
+.full-bleed-scene {
+  flex: 1;
+  min-height: calc(100vh - 64px);
+  border-radius: 0;
+  border: none;
+}
+
+.env-fullscreen-stage {
+  position: relative;
+  flex: 1;
+  min-height: calc(100vh - 64px);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 20px;
+}
+
+.env-fullscreen-stage > *:not(.env-stage-scrim):not(.alchemy-full-scrim) {
+  position: relative;
+  z-index: 2;
+  width: min(980px, 100%);
+}
+
+.alchemy-full-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(24, 12, 38, 0.74), rgba(33, 19, 47, 0.84));
+}
+
+.cauldron-workbench-shell {
+  width: min(1040px, 100%) !important;
+  background: rgba(33, 19, 47, 0.72);
+  backdrop-filter: blur(10px);
+  border: 2.5px solid var(--gold);
+  border-radius: 26px;
+  padding: 22px 24px;
+  color: var(--champagne);
+  box-shadow: var(--shadow-deep);
+}
+
+.alchemy-top-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.cauldron-slot.is-filled {
+  cursor: pointer;
+  background: rgba(89, 52, 119, 0.85);
+}
+
+.cauldron-stage-box.is-brewing .cauldron-svg {
+  animation: cauldronShake 0.45s ease-in-out;
+}
+
+@keyframes cauldronShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-3deg) scale(1.04); }
+  75% { transform: rotate(3deg) scale(1.04); }
+}
+
+.puzzle-clean-title {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  color: var(--royal-purple);
+}
+
+/* Bagian F: Clean Apothecary Medicine Vials (NO Drug Descriptions!) */
+.apothecary-shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.medicine-vial-btn {
+  background: linear-gradient(155deg, var(--pearl), var(--soft-lilac));
+  border: 2.5px solid var(--lavender);
+  border-radius: 20px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  color: var(--deep-purple);
+  box-shadow: var(--shadow-soft);
+}
+
+.medicine-vial-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: linear-gradient(155deg, #fff, var(--blush));
+  box-shadow: var(--shadow-gold);
+}
+
+.vial-emblem {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--royal-purple);
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+}
+
+.vial-name {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  color: var(--royal-purple);
+}
+
+.vial-ing {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+@media (max-width: 760px) {
+  .apothecary-shelf-grid { grid-template-columns: 1fr; }
+  .floating-kingdom-drawer { right: 12px; left: 12px; width: auto; bottom: 12px; }
+  .actor-sprite-wrap { width: 76px; height: 112px; }
+}

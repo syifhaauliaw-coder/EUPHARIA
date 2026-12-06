@@ -1,4 +1,7 @@
-// Eksplorasi Dunia RPG 2D dengan Lingkungan Visual Nyata & Avatar Konsisten (Bagian B.6 & G)
+// Mesin Eksplorasi Ruangan & Dunia Fantasi Penuh (Bagian A, B, C, G, H)
+// Karakter Full-Body Animasi (idle bernapas/berkedip & berjalan), Pip mengikuti, Tokoh & Objek interaktif langsung di ruangan,
+// Pintu dengan transisi halus, partikel atmosfer (kelopak bunga / percikan alkimia), & efek pemulihan dunia!
+import { CHARACTER_PORTRAITS } from '../data/catalog.js';
 import { store } from '../state/store.js';
 import { sound } from '../state/sound.js';
 import { renderAvatarSVG } from './AvatarRenderer.js';
@@ -8,99 +11,114 @@ export function mountTopDownExplorer(container, config) {
     theme = 'apothecaria',
     bgImage = './assets/images/world_apothecaria.jpg',
     title = 'Apothecaria',
-    questObjective = 'Hampiri Apotek Kerajaan',
-    startPos = { x: 50, y: 80 },
+    questObjective = 'Jelajahi lingkungan',
+    startPos = { x: 50, y: 76 },
     hotspots = [],
-    decor = [],
+    restored = false,
+    extraBottomHtml = '',
   } = config;
 
   const appearance = store.state?.player?.appearance || {};
 
   let px = startPos.x;
   let py = startPos.y;
-  let pipX = Math.max(8, startPos.x - 7);
-  let pipY = Math.min(92, startPos.y + 4);
+  let facingLeft = false;
+  let pipX = Math.max(8, startPos.x - 9);
+  let pipY = Math.min(88, startPos.y - 3);
   let targetPos = null;
   let activeKeys = new Set();
   let heldDir = null;
   let nearbyHotspot = null;
   let rafId = null;
 
+  const particleClass =
+    theme === 'alchemora' || theme === 'lab' ? 'particles-arcane' : 'particles-petals';
+
   container.innerHTML = `
-    <div class="explorer-shell explorer-theme-${theme}">
-      <div class="explorer-topbar">
-        <div class="explorer-location-pill">📍 ${title}</div>
-        <div class="explorer-quest-pill">
-          <span class="quest-star">★</span>
-          <span><strong>Misi:</strong> ${questObjective}</span>
-        </div>
-      </div>
-
-      <div class="explorer-viewport" id="exp-viewport" title="Klik lokasi untuk berjalan atau gunakan WASD / Panah / D-Pad">
+    <div class="world-stage-full explorer-theme-${theme} ${restored ? 'is-world-restored' : ''}">
+      <div class="explorer-viewport-full" id="exp-viewport" title="Klik area ruangan untuk berjalan atau gunakan WASD / Panah">
         <div class="explorer-env-bg" style="background-image:url('${bgImage}')"></div>
-        <div class="explorer-env-scrim"></div>
-        <div class="explorer-ground-grid"></div>
+        <div class="explorer-env-vignette"></div>
+        ${restored ? `<div class="restored-sunbeams" aria-hidden="true"></div>` : ''}
 
-        <div class="explorer-decor-layer">
-          ${decor
-            .map(
-              (d) => `
-            <div class="exp-decor exp-decor-${d.kind || 'building'}"
-                 style="left:${d.x}%; top:${d.y}%; width:${d.w || 18}%; height:${d.h || 16}%;">
-              <span class="exp-decor-icon">${d.icon || ''}</span>
-              ${d.label ? `<span class="exp-decor-label">${d.label}</span>` : ''}
-            </div>
-          `
-            )
-            .join('')}
+        <div class="ambient-particles ${particleClass}" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="door-transition-veil" id="door-veil"></div>
+
+        <div class="floating-world-header">
+          <div class="fw-location">📍 ${title}</div>
+          <div class="fw-quest"><span>★</span> ${questObjective}</div>
         </div>
 
         <div class="explorer-hotspots-layer">
           ${hotspots
-            .map(
-              (h) => `
-            <button class="exp-hotspot ${h.active ? 'is-active' : ''} ${h.completed ? 'is-done' : ''}"
-                    data-hotspot-id="${h.id}"
-                    style="left:${h.x}%; top:${h.y}%;">
-              <span class="exp-beacon">${h.completed ? '✓' : h.active ? '!' : '✦'}</span>
-              <span class="exp-hs-icon">${h.icon}</span>
-              <span class="exp-hs-label">${h.label}</span>
-            </button>
-          `
-            )
+            .map((h) => {
+              const kind = h.kind || 'object';
+              const charInfo = h.charId ? CHARACTER_PORTRAITS[h.charId] : null;
+              if (kind === 'character' && charInfo) {
+                return `
+                  <button class="world-entity entity-character ${h.active ? 'is-active' : ''}"
+                          data-hotspot-id="${h.id}"
+                          style="left:${h.x}%; top:${h.y}%;">
+                    <span class="entity-quest-mark">${h.active ? '!' : '💬'}</span>
+                    <span class="entity-char-ring" style="border-color:${charInfo.accent}">
+                      <img src="${charInfo.img}" alt="${charInfo.name}" />
+                    </span>
+                    <span class="entity-nametag">${h.label || charInfo.name}</span>
+                  </button>
+                `;
+              }
+              if (kind === 'door') {
+                return `
+                  <button class="world-entity entity-door ${h.active ? 'is-active' : ''}"
+                          data-hotspot-id="${h.id}"
+                          style="left:${h.x}%; top:${h.y}%;">
+                    <span class="door-arch">🚪</span>
+                    <span class="entity-nametag">${h.label}</span>
+                  </button>
+                `;
+              }
+              return `
+                <button class="world-entity entity-object ${h.active ? 'is-active' : ''} ${h.completed ? 'is-done' : ''}"
+                        data-hotspot-id="${h.id}"
+                        style="left:${h.x}%; top:${h.y}%;">
+                  <span class="entity-sparkle">${h.completed ? '✓' : '✦'}</span>
+                  <span class="entity-obj-orb">${h.icon}</span>
+                  <span class="entity-nametag">${h.label}</span>
+                </button>
+              `;
+            })
             .join('')}
         </div>
 
-        <!-- Sahabat Pip Mengikuti -->
-        <div class="exp-pip" id="exp-pip" style="left:${pipX}%; top:${pipY}%;">
+        <div class="world-pip-companion" id="exp-pip" style="left:${pipX}%; top:${pipY}%;">
           <img src="./assets/images/pip_portrait.jpg" alt="Pip" />
         </div>
 
-        <!-- Token Avatar Pemain Konsisten dengan Kustomisasi -->
-        <div class="exp-player" id="exp-player" style="left:${px}%; top:${py}%;">
-          <div class="exp-avatar-token">
-            ${renderAvatarSVG(appearance, 'portrait')}
+        <div class="world-player-actor" id="exp-player" style="left:${px}%; top:${py}%;">
+          <div class="actor-sprite-wrap" id="actor-sprite-wrap">
+            ${renderAvatarSVG(appearance, 'sprite', 'idle')}
           </div>
-          <span class="exp-player-name">${store.state?.player?.name || 'Apprentice'}</span>
+          <span class="actor-nameplate">${store.state?.player?.name || 'Apprentice'}</span>
         </div>
 
-        <!-- Peta Mini -->
         <div class="exp-minimap">
-          <div class="minimap-title">Peta Mini</div>
           <div class="minimap-canvas">
             ${hotspots
               .map(
                 (h) =>
-                  `<span class="mm-dot ${h.completed ? 'mm-done' : h.active ? 'mm-active' : ''}" style="left:${h.x}%; top:${h.y}%;"></span>`
+                  `<span class="mm-dot ${h.completed ? 'mm-done' : h.kind === 'door' ? 'mm-door' : h.active ? 'mm-active' : ''}" style="left:${h.x}%; top:${h.y}%;"></span>`
               )
               .join('')}
             <span class="mm-player" id="mm-player" style="left:${px}%; top:${py}%;"></span>
           </div>
         </div>
 
-        <!-- Kendali Bawah -->
         <div class="exp-controls">
-          <div class="dpad" aria-label="Tombol arah">
+          <div class="dpad" aria-label="Kendali Arah">
             <button class="dpad-btn dpad-up" data-dir="up" aria-label="Atas">▲</button>
             <button class="dpad-btn dpad-left" data-dir="left" aria-label="Kiri">◀</button>
             <span class="dpad-center">✦</span>
@@ -109,40 +127,64 @@ export function mountTopDownExplorer(container, config) {
           </div>
 
           <div class="exp-interact-slot" id="exp-interact-slot">
-            <span class="exp-move-tip">Klik lokasi bercahaya atau gerakkan karakter dengan WASD / D-Pad</span>
+            <span class="exp-move-tip">Klik ruang untuk berjalan · Klik objek / pintu bercahaya untuk berinteraksi</span>
           </div>
+
+          ${extraBottomHtml ? `<div class="exp-extra-slot">${extraBottomHtml}</div>` : ''}
         </div>
       </div>
     </div>
   `;
 
   const playerEl = container.querySelector('#exp-player');
+  const spriteWrapEl = container.querySelector('#actor-sprite-wrap');
   const pipEl = container.querySelector('#exp-pip');
   const mmPlayerEl = container.querySelector('#mm-player');
   const interactSlot = container.querySelector('#exp-interact-slot');
   const viewportEl = container.querySelector('#exp-viewport');
+  const doorVeilEl = container.querySelector('#door-veil');
+
+  function triggerInteract(hs) {
+    if (!hs) return;
+    if (hs.kind === 'door') {
+      sound.door();
+      doorVeilEl?.classList.add('is-closing');
+      setTimeout(() => {
+        hs.onInteract?.();
+      }, 260);
+    } else {
+      sound.sparkle();
+      hs.onInteract?.();
+    }
+  }
 
   container.querySelectorAll('[data-hotspot-id]').forEach((btn) => {
+    btn.addEventListener('mouseenter', () => sound.hover());
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const id = btn.getAttribute('data-hotspot-id');
       const hs = hotspots.find((h) => h.id === id);
       if (!hs) return;
-      sound.click();
       const dist = Math.hypot(px - hs.x, py - hs.y);
-      if (dist < 15) {
-        hs.onInteract?.();
+      if (dist < 17) {
+        triggerInteract(hs);
       } else {
-        targetPos = { x: hs.x, y: Math.min(88, hs.y + 7), autoInteract: hs };
+        sound.click();
+        targetPos = { x: hs.x, y: Math.min(86, Math.max(42, hs.y + 7)), autoInteract: hs };
       }
     });
   });
 
   viewportEl.addEventListener('click', (e) => {
-    if (e.target.closest('.exp-controls') || e.target.closest('.exp-minimap')) return;
+    if (
+      e.target.closest('.exp-controls') ||
+      e.target.closest('.exp-minimap') ||
+      e.target.closest('.floating-world-header')
+    )
+      return;
     const rect = viewportEl.getBoundingClientRect();
-    const x = Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
-    const y = Math.max(14, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
+    const x = Math.max(7, Math.min(93, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(36, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
     targetPos = { x, y, autoInteract: null };
   });
 
@@ -172,8 +214,7 @@ export function mountTopDownExplorer(container, config) {
       targetPos = null;
     } else if ((k === 'e' || k === ' ' || k === 'enter') && nearbyHotspot) {
       e.preventDefault();
-      sound.click();
-      nearbyHotspot.onInteract?.();
+      triggerInteract(nearbyHotspot);
     }
   }
 
@@ -187,7 +228,7 @@ export function mountTopDownExplorer(container, config) {
   let lastRenderedNearbyId = null;
 
   function tick() {
-    const speed = 0.68;
+    const speed = 0.62;
     let dx = 0;
     let dy = 0;
 
@@ -200,28 +241,42 @@ export function mountTopDownExplorer(container, config) {
       const tx = targetPos.x - px;
       const ty = targetPos.y - py;
       const dist = Math.hypot(tx, ty);
-      if (dist < 1.2) {
+      if (dist < 1.3) {
         const autoHs = targetPos.autoInteract;
         targetPos = null;
-        if (autoHs) autoHs.onInteract?.();
+        if (autoHs) triggerInteract(autoHs);
       } else {
-        dx = (tx / dist) * (speed * 1.18);
-        dy = (ty / dist) * (speed * 1.18);
+        dx = (tx / dist) * (speed * 1.2);
+        dy = (ty / dist) * (speed * 1.2);
       }
     }
 
-    px = Math.max(6, Math.min(94, px + dx));
-    py = Math.max(14, Math.min(88, py + dy));
+    if (dx < -0.05) facingLeft = true;
+    else if (dx > 0.05) facingLeft = false;
 
-    const desiredPipX = Math.max(5, px - 6);
-    const desiredPipY = Math.min(90, py + 3);
-    pipX += (desiredPipX - pipX) * 0.08;
-    pipY += (desiredPipY - pipY) * 0.08;
+    px = Math.max(7, Math.min(93, px + dx));
+    py = Math.max(36, Math.min(88, py + dy));
 
+    const desiredPipX = facingLeft ? Math.min(94, px + 8) : Math.max(6, px - 8);
+    const desiredPipY = Math.max(26, py - 4);
+    pipX += (desiredPipX - pipX) * 0.075;
+    pipY += (desiredPipY - pipY) * 0.075;
+
+    const walking = Math.abs(dx) + Math.abs(dy) > 0.04;
     if (playerEl) {
       playerEl.style.left = `${px}%`;
       playerEl.style.top = `${py}%`;
-      playerEl.classList.toggle('is-walking', Math.abs(dx) + Math.abs(dy) > 0.05);
+      const depthScale = 0.84 + ((py - 36) / 52) * 0.28;
+      playerEl.style.setProperty('--depth-scale', depthScale.toFixed(3));
+      playerEl.classList.toggle('is-walking', walking);
+    }
+    if (spriteWrapEl) {
+      spriteWrapEl.classList.toggle('is-facing-left', facingLeft);
+      const svgEl = spriteWrapEl.querySelector('.avatar-svg');
+      if (svgEl) {
+        svgEl.classList.toggle('char-state-walking', walking);
+        svgEl.classList.toggle('char-state-idle', !walking);
+      }
     }
     if (pipEl) {
       pipEl.style.left = `${pipX}%`;
@@ -233,7 +288,7 @@ export function mountTopDownExplorer(container, config) {
     }
 
     let closest = null;
-    let minD = 16;
+    let minD = 18;
     for (const h of hotspots) {
       const d = Math.hypot(px - h.x, py - h.y);
       if (d < minD) {
@@ -249,16 +304,15 @@ export function mountTopDownExplorer(container, config) {
       if (nearbyHotspot) {
         interactSlot.innerHTML = `
           <button class="btn-interact-glow" id="btn-interact-now">
-            ✦ ${nearbyHotspot.actionLabel || `Periksa ${nearbyHotspot.label}`} <kbd>E</kbd>
+            ✦ ${nearbyHotspot.actionLabel || nearbyHotspot.label} <kbd>E</kbd>
           </button>
         `;
         interactSlot.querySelector('#btn-interact-now')?.addEventListener('click', (e) => {
           e.stopPropagation();
-          sound.click();
-          nearbyHotspot.onInteract?.();
+          triggerInteract(nearbyHotspot);
         });
       } else {
-        interactSlot.innerHTML = `<span class="exp-move-tip">Dekati penanda emas atau klik lokasi untuk berinteraksi</span>`;
+        interactSlot.innerHTML = `<span class="exp-move-tip">Dekati objek bercahaya atau klik langsung untuk berinteraksi</span>`;
       }
     }
 

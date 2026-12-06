@@ -1,6 +1,4 @@
-// SCR-09 Gameplay Level 1: Teka-Teki Pasien Mira — Kerajaan Apothecaria (Bagian E, F, G)
-// Fitur: Lingkungan ilustrasi nyata tiap ruangan, Pertanyaan terpisah dari Jawaban, Produk BPOM nyata (Sanmol/Proris/Ponstan/Aspilets),
-// dan aturan SALAH MENJAWAB = ULANGI KASUS DARI AWAL!
+// SCR-09 Gameplay Level 1: Eksplorasi 3 Ruangan Nyata di Apothecaria + Pilihan Terapi Tanpa Deskripsi Obat (Bagian C, F, G, H)
 import { LEVEL_1_CONTENT } from '../data/level1Content.js';
 import { store, showToast } from '../state/store.js';
 import { sound } from '../state/sound.js';
@@ -10,38 +8,25 @@ import { mountTopDownExplorer } from '../components/TopDownExplorer.js';
 
 export function renderLevel1Screen(container) {
   let stage = 'arrival';
-  // 'arrival' -> 'explore_town' -> 'aurelia_dlg' -> 'accept_card'
-  // -> 'clinic_dlg' -> 'investigate_clinic' -> 'case_step' (stepIdx 0..3, subPhase 'question' | 'answer') -> 'complete_dlg'
+  // 'arrival' -> 'explore_town' -> 'aurelia_dlg' -> 'clinic_dlg' -> 'explore_rooms' -> 'case_step' -> 'complete_dlg'
 
+  let currentRoomId = 'consultation_room';
   const collectedClues = new Set();
   let stepIdx = 0;
   let subPhase = 'question'; // 'question' | 'answer'
   let notebookOpen = false;
   let activeClueModal = null;
-  let caseResets = 0;
-  let answerResult = null; // { ok: boolean, feedback: string }
+  let mistakes = 0;
+  let answerResult = null;
   let cleanupExplorer = null;
+
+  sound.startAmbient('apothecaria');
 
   function clearExplorer() {
     if (cleanupExplorer) {
       cleanupExplorer();
       cleanupExplorer = null;
     }
-  }
-
-  // Aturan E.6: Salah menjawab -> Ulangi kasus dari awal!
-  function restartCaseFromStart() {
-    caseResets += 1;
-    collectedClues.clear();
-    stepIdx = 0;
-    subPhase = 'question';
-    answerResult = null;
-    activeClueModal = null;
-    notebookOpen = false;
-    stage = 'investigate_clinic';
-    sound.click();
-    showToast('Kasus diulang dari awal. Telaah kembali berkas di 3 ruangan klinik!', 'info');
-    render();
   }
 
   function renderNotebookDrawer() {
@@ -58,22 +43,22 @@ export function renderLevel1Screen(container) {
               <img src="./assets/images/mira_portrait.jpg" alt="Mira" />
               <div>
                 <strong>Pasien: Mira (28 th)</strong>
-                <small>Klinik Penyembuhan · ${collectedClues.size}/3 Berkas Terkumpul</small>
+                <small>${collectedClues.size} / 3 Ruangan Diperiksa</small>
               </div>
             </div>
-            ${LEVEL_1_CONTENT.clues
-              .map((c) => {
-                const has = collectedClues.has(c.id);
+            ${LEVEL_1_CONTENT.rooms
+              .map((r) => {
+                const has = collectedClues.has(r.clueId);
                 return `
                   <div class="nb-entry ${has ? 'is-collected' : 'is-locked'}">
                     <div class="nb-entry-top">
-                      <span>${c.icon} ${c.notebookField}</span>
+                      <span>${r.icon} ${r.notebookField}</span>
                       <span class="nb-status">${has ? '✓ Tercatat' : '🔒 Belum Diperiksa'}</span>
                     </div>
                     ${
                       has
-                        ? `<p><strong>${c.summary}</strong></p><p class="nb-detail">${c.detail}</p>`
-                        : `<p class="nb-locked-text">Periksa <em>${c.locationName}</em> untuk membaca berkas ini.</p>`
+                        ? `<p><strong>${r.summary}</strong></p><p class="nb-detail">${r.detail}</p>`
+                        : `<p class="nb-locked-text">Masuk ke <em>${r.name}</em> untuk memeriksa berkas.</p>`
                     }
                   </div>
                 `;
@@ -88,34 +73,17 @@ export function renderLevel1Screen(container) {
   function render() {
     clearExplorer();
 
-    const stepProgress =
-      stage === 'arrival' ? 8
-      : stage === 'explore_town' ? 16
-      : stage === 'aurelia_dlg' || stage === 'accept_card' ? 28
-      : stage === 'clinic_dlg' ? 36
-      : stage === 'investigate_clinic' ? 42 + collectedClues.size * 8
-      : stage === 'case_step' ? 68 + stepIdx * 8
-      : 100;
-
     container.innerHTML = `
-      <div class="screen-gameplay theme-apothecaria">
+      <div class="screen-gameplay-full theme-apothecaria">
         ${renderTopHud({
           activeRoute: 'gameplay',
           extraRightHtml: `
-            <button class="hud-action-pill" id="btn-open-notebook">📒 Catatan Kasus (${collectedClues.size}/3)</button>
+            <button class="hud-action-pill" id="btn-open-notebook">📒 Catatan (${collectedClues.size}/3)</button>
+            <button class="hud-icon-btn" id="gp-exit-world" title="Kembali ke Kota Apothecaria">🏘️</button>
           `,
         })}
 
-        <div class="gameplay-subbar">
-          <div class="gp-level-tag">🌿 Level 1 · ${LEVEL_1_CONTENT.title}</div>
-          <div class="gp-progress-wrap">
-            <span>Progres Kasus</span>
-            <div class="progress-track"><div class="progress-fill" style="width:${stepProgress}%"></div></div>
-          </div>
-          <button class="btn-ghost-sm" id="gp-exit-world">← Kembali ke Apothecaria</button>
-        </div>
-
-        <main class="gameplay-stage" id="gp-stage"></main>
+        <main class="gameplay-stage-full" id="gp-stage"></main>
         <div id="gp-dialogue-layer"></div>
         ${renderNotebookDrawer()}
         <div id="clue-modal-layer"></div>
@@ -161,194 +129,195 @@ export function renderLevel1Screen(container) {
       cleanupExplorer = mountTopDownExplorer(stageEl, {
         theme: 'apothecaria',
         bgImage: LEVEL_1_CONTENT.environments.town,
-        title: 'Alun-Alun Kota Apothecaria',
-        questObjective: 'Masuk ke Apotek Kerajaan untuk menemui Aurelia',
-        startPos: { x: 50, y: 80 },
-        decor: [
-          { label: 'Air Mancur Kristal', x: 50, y: 54, w: 15, h: 15, kind: 'fountain', icon: '⛲' },
-          { label: 'Taman Herbal', x: 80, y: 74, w: 17, h: 15, kind: 'garden', icon: '🌸' },
-        ],
+        title: 'Kota Apothecaria',
+        questObjective: 'Masuk ke Apotek Kerajaan dan temui Aurelia',
+        startPos: { x: 50, y: 78 },
         hotspots: [
           {
             id: 'royal_apothecary',
             label: 'Apotek Kerajaan',
             icon: '🏛️',
-            x: 32,
-            y: 30,
+            kind: 'door',
+            x: 34,
+            y: 48,
             active: true,
             actionLabel: 'Masuk Apotek Kerajaan',
             onInteract: () => {
-              sound.sparkle();
               stage = 'aurelia_dlg';
               render();
             },
           },
           {
-            id: 'healing_clinic_wait',
-            label: 'Klinik Penyembuhan',
-            icon: '🩺',
-            x: 72,
-            y: 32,
-            active: false,
-            actionLabel: 'Lihat Klinik',
-            onInteract: () => showToast('Temui Aurelia di Apotek Kerajaan terlebih dahulu!', 'info'),
+            id: 'aurelia_greet',
+            label: 'Aurelia',
+            kind: 'character',
+            charId: 'aurelia',
+            x: 64,
+            y: 56,
+            active: true,
+            actionLabel: 'Bicara dengan Aurelia',
+            onInteract: () => {
+              stage = 'aurelia_dlg';
+              render();
+            },
           },
         ],
       });
     } else if (stage === 'aurelia_dlg') {
-      stageEl.innerHTML = buildVisualScene(LEVEL_1_CONTENT.environments.apothecary, 'Apotek Kerajaan — Ruang Kerja Aurelia');
+      stageEl.innerHTML = buildVisualScene(LEVEL_1_CONTENT.environments.apothecary, 'Apotek Kerajaan — Ruang Aurelia');
       mountDialogue(dlgEl, LEVEL_1_CONTENT.aureliaDialogue, {
         onChoice: (choiceId) => {
           if (choiceId === 'more') {
             mountDialogue(dlgEl, LEVEL_1_CONTENT.aureliaExtraInfo, {
               onComplete: () => {
-                stage = 'accept_card';
+                stage = 'clinic_dlg';
                 render();
               },
             });
           } else {
-            stage = 'accept_card';
+            stage = 'clinic_dlg';
             render();
           }
         },
-      });
-    } else if (stage === 'accept_card') {
-      stageEl.innerHTML = `
-        <div class="env-stage-card" style="background-image:url('${LEVEL_1_CONTENT.environments.apothecary}')">
-          <div class="env-stage-scrim"></div>
-          <div class="quest-accept-card">
-            <span class="badge-pill">APOTHECARIA · TERAPEUTIKA</span>
-            <h2>Level 1 · ${LEVEL_1_CONTENT.title}</h2>
-            <ul class="obj-list">
-              ${LEVEL_1_CONTENT.objectives.map((o) => `<li>✦ ${o}</li>`).join('')}
-            </ul>
-            <div class="case-rule-notice">
-              ⚠ <strong>Aturan Kasus:</strong> Telaah berkas pasien dengan cermat. Jika salah memilih jawaban, kasus akan diulang dari awal!
-            </div>
-            <div class="reward-preview-strip">
-              <span>⭐ +150 XP</span>
-              <span>🪙 +20 Koin</span>
-              <span>💎 Kristal Wawasan Terapi</span>
-            </div>
-            <button class="btn-gold btn-lg" id="btn-accept-l1">✦ Terima Misi & Menuju Klinik Penyembuhan ▸</button>
-          </div>
-        </div>
-      `;
-      stageEl.querySelector('#btn-accept-l1')?.addEventListener('click', () => {
-        sound.sparkle();
-        stage = 'clinic_dlg';
-        render();
       });
     } else if (stage === 'clinic_dlg') {
       stageEl.innerHTML = buildVisualScene(LEVEL_1_CONTENT.environments.clinic, 'Klinik Penyembuhan — Ruang Konsultasi');
       mountDialogue(dlgEl, LEVEL_1_CONTENT.clinicDialogue, {
         onComplete: () => {
-          stage = 'investigate_clinic';
-          showToast('Jelajahi 3 ruangan klinik untuk mengumpulkan berkas pasien Mira!', 'info');
+          currentRoomId = 'consultation_room';
+          stage = 'explore_rooms';
           render();
         },
       });
-    } else if (stage === 'investigate_clinic') {
-      const allFound = collectedClues.size === LEVEL_1_CONTENT.clues.length;
-      cleanupExplorer = mountTopDownExplorer(stageEl, {
-        theme: 'clinic',
-        bgImage: LEVEL_1_CONTENT.environments.clinic,
-        title: 'Klinik Penyembuhan — Investigasi Berkas Pasien',
-        questObjective: allFound
-          ? 'Semua berkas lengkap! Temui dr. Alden atau klik "Mulai Analisis Kasus"'
-          : `Periksa 3 ruangan klinik (${collectedClues.size}/3 berkas)`,
-        startPos: { x: 50, y: 78 },
-        hotspots: [
-          {
-            id: 'consultation_room',
-            label: 'Ruang Konsultasi',
-            icon: '📋',
-            x: 22,
-            y: 34,
-            active: !collectedClues.has('clue_complaint'),
-            completed: collectedClues.has('clue_complaint'),
-            actionLabel: 'Periksa Lembar Konsultasi',
-            onInteract: () => {
-              activeClueModal = LEVEL_1_CONTENT.clues[0];
-              render();
-            },
-          },
-          {
-            id: 'medical_archive',
-            label: 'Ruang Arsip Medis',
-            icon: '🗂️',
-            x: 50,
-            y: 24,
-            active: !collectedClues.has('clue_history'),
-            completed: collectedClues.has('clue_history'),
-            actionLabel: 'Buka Arsip Rekam Medis',
-            onInteract: () => {
-              activeClueModal = LEVEL_1_CONTENT.clues[1];
-              render();
-            },
-          },
-          {
-            id: 'clinic_pharmacy',
-            label: 'Apotek Klinik',
-            icon: '💊',
-            x: 78,
-            y: 34,
-            active: !collectedClues.has('clue_medication'),
-            completed: collectedClues.has('clue_medication'),
-            actionLabel: 'Cek Daftar Obat Rutin',
-            onInteract: () => {
-              activeClueModal = LEVEL_1_CONTENT.clues[2];
-              render();
-            },
-          },
-          ...(allFound
-            ? [
-                {
-                  id: 'start_analysis',
-                  label: 'dr. Alden & Aurelia',
-                  icon: '⭐',
-                  x: 50,
-                  y: 60,
-                  active: true,
-                  actionLabel: 'Mulai Analisis Kasus',
-                  onInteract: () => {
-                    sound.sparkle();
-                    stepIdx = 0;
-                    subPhase = 'question';
-                    answerResult = null;
-                    stage = 'case_step';
-                    render();
-                  },
-                },
-              ]
-            : []),
-        ],
-      });
+    } else if (stage === 'explore_rooms') {
+      const room = LEVEL_1_CONTENT.rooms.find((r) => r.id === currentRoomId) || LEVEL_1_CONTENT.rooms[0];
+      const allFound = collectedClues.size === LEVEL_1_CONTENT.rooms.length;
+      const roomDone = collectedClues.has(room.clueId);
 
-      if (allFound) {
-        const bar = document.createElement('div');
-        bar.className = 'proceed-floating-bar';
-        bar.innerHTML = `
-          <span>✓ Ketiga berkas klinis Mira telah lengkap di Catatan Kasus!</span>
-          <button class="btn-gold" id="btn-start-case-steps">Mulai Analisis Kasus ▸</button>
-        `;
-        stageEl.appendChild(bar);
-        bar.querySelector('#btn-start-case-steps')?.addEventListener('click', () => {
-          sound.sparkle();
-          stepIdx = 0;
-          subPhase = 'question';
-          answerResult = null;
-          stage = 'case_step';
-          render();
+      const hotspots = [
+        {
+          id: room.clueId,
+          label: room.objectLabel,
+          icon: room.icon,
+          kind: 'object',
+          x: room.objectPos.x,
+          y: room.objectPos.y,
+          active: !roomDone,
+          completed: roomDone,
+          actionLabel: `Periksa ${room.objectLabel}`,
+          onInteract: () => {
+            activeClueModal = room;
+            render();
+          },
+        },
+        ...room.doors.map((d) => {
+          const targetRoom = LEVEL_1_CONTENT.rooms.find((r) => r.id === d.target);
+          const targetNeedsClue = targetRoom && !collectedClues.has(targetRoom.clueId);
+          return {
+            id: `door_${d.target}`,
+            label: d.label,
+            kind: 'door',
+            x: d.x,
+            y: d.y,
+            active: targetNeedsClue,
+            actionLabel: d.label,
+            onInteract: () => {
+              currentRoomId = d.target;
+              render();
+            },
+          };
+        }),
+      ];
+
+      if (room.npcPresent) {
+        hotspots.push({
+          id: `char_${room.npcPresent.id}`,
+          label: room.npcPresent.label,
+          kind: 'character',
+          charId: room.npcPresent.id,
+          x: room.npcPresent.x,
+          y: room.npcPresent.y,
+          active: false,
+          actionLabel: `Tanya ${room.npcPresent.label}`,
+          onInteract: () => {
+            showToast('dr. Alden: "Periksa ketiga ruangan lalu temui Aurelia untuk menyusun terapi Mira."', 'info');
+          },
         });
       }
+
+      if (allFound) {
+        hotspots.push({
+          id: 'meet_aurelia_decide',
+          label: 'Aurelia (Tentukan Terapi)',
+          kind: 'character',
+          charId: 'aurelia',
+          x: 50,
+          y: 44,
+          active: true,
+          actionLabel: 'Diskusi Terapi dengan Aurelia',
+          onInteract: () => {
+            stepIdx = 0;
+            subPhase = 'question';
+            answerResult = null;
+            stage = 'case_step';
+            render();
+          },
+        });
+      }
+
+      const roomNavPills = `
+        <div class="room-quick-switcher">
+          ${LEVEL_1_CONTENT.rooms
+            .map((r) => {
+              const done = collectedClues.has(r.clueId);
+              return `<button class="rqs-pill ${r.id === currentRoomId ? 'is-here' : ''} ${done ? 'is-done' : ''}" data-jump-room="${r.id}">
+                ${done ? '✓' : r.icon} ${r.name}
+              </button>`;
+            })
+            .join('')}
+          ${allFound ? `<button class="btn-gold btn-sm" id="btn-go-aurelia">✦ Temui Aurelia ▸</button>` : ''}
+        </div>
+      `;
+
+      cleanupExplorer = mountTopDownExplorer(stageEl, {
+        theme: 'clinic',
+        bgImage: room.bg,
+        title: room.name,
+        questObjective: allFound
+          ? 'Ketiga berkas lengkap! Hampiri Aurelia untuk menentukan terapi Mira'
+          : roomDone
+          ? 'Berkas ruangan ini sudah dicatat. Masuk ke ruangan lain melalui pintu!'
+          : `Periksa ${room.objectLabel} di ruangan ini (${collectedClues.size}/3)`,
+        startPos: { x: 50, y: 78 },
+        hotspots,
+        extraBottomHtml: roomNavPills,
+      });
+
+      stageEl.querySelectorAll('[data-jump-room]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sound.door();
+          currentRoomId = btn.getAttribute('data-jump-room');
+          render();
+        });
+      });
+
+      stageEl.querySelector('#btn-go-aurelia')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sound.sparkle();
+        stepIdx = 0;
+        subPhase = 'question';
+        answerResult = null;
+        stage = 'case_step';
+        render();
+      });
     } else if (stage === 'case_step') {
-      renderSeparatedCaseStep(stageEl, LEVEL_1_CONTENT.steps[stepIdx]);
+      renderCaseStep(stageEl, LEVEL_1_CONTENT.steps[stepIdx]);
     } else if (stage === 'complete_dlg') {
-      stageEl.innerHTML = buildVisualScene(LEVEL_1_CONTENT.environments.apothecary, 'Keputusan Terapi Mira Tuntas!');
+      stageEl.innerHTML = buildVisualScene(LEVEL_1_CONTENT.environments.apothecary, 'Cahaya Apothecaria Pulih!', true);
       mountDialogue(dlgEl, LEVEL_1_CONTENT.completionDialogue, {
         onComplete: () => {
-          const score = Math.max(70, 100 - caseResets * 10);
+          const score = Math.max(70, 100 - mistakes * 8);
           const result = store.completeLevel('1', score, LEVEL_1_CONTENT.explanation);
           store.navigate('result', { result });
         },
@@ -360,16 +329,15 @@ export function renderLevel1Screen(container) {
     }
   }
 
-  // Pemisahan Bagian PERTANYAAN dan Bagian JAWABAN (Bagian E.3, E.4, E.5, E.6)
-  function renderSeparatedCaseStep(stageEl, step) {
+  function renderCaseStep(stageEl, step) {
     if (subPhase === 'question') {
       stageEl.innerHTML = `
-        <div class="env-stage-card" style="background-image:url('${step.bg}')">
+        <div class="env-fullscreen-stage" style="background-image:url('${step.bg}')">
           <div class="env-stage-scrim"></div>
           <div class="question-brief-card fade-in-up">
             <div class="step-pill-row">
               <span class="badge-pill">${step.badge}</span>
-              <span class="phase-indicator">Langkah A · Pahami Pertanyaan</span>
+              <span class="phase-indicator">Pahami Pertanyaan</span>
             </div>
             <h2>${step.questionTitle}</h2>
             <p class="question-context">${step.questionContext}</p>
@@ -378,8 +346,8 @@ export function renderLevel1Screen(container) {
               <p>${step.questionPrompt}</p>
             </div>
             <div class="question-brief-actions">
-              <button class="btn-secondary" id="btn-review-nb">📒 Telaah Catatan Kasus</button>
-              <button class="btn-gold btn-lg" id="btn-proceed-answer">Lanjut ke Pilihan Jawaban ▸</button>
+              <button class="btn-secondary" id="btn-review-nb">📒 Buka Catatan Kasus</button>
+              <button class="btn-gold btn-lg" id="btn-proceed-answer">Pilih Jawaban ▸</button>
             </div>
           </div>
         </div>
@@ -390,7 +358,6 @@ export function renderLevel1Screen(container) {
         notebookOpen = true;
         render();
       });
-
       stageEl.querySelector('#btn-proceed-answer')?.addEventListener('click', () => {
         sound.sparkle();
         subPhase = 'answer';
@@ -398,34 +365,29 @@ export function renderLevel1Screen(container) {
         render();
       });
     } else {
-      // Phase: ANSWER
-      const locked = Boolean(answerResult);
+      const solved = answerResult?.ok;
       stageEl.innerHTML = `
-        <div class="env-stage-card" style="background-image:url('${step.bg}')">
+        <div class="env-fullscreen-stage" style="background-image:url('${step.bg}')">
           <div class="env-stage-scrim"></div>
           <div class="puzzle-panel fade-in-up">
             <div class="step-pill-row">
               <span class="badge-pill">${step.badge}</span>
-              <span class="phase-indicator">Langkah B · Tentukan Jawaban</span>
+              ${!solved ? `<button class="btn-secondary btn-sm" id="btn-back-q">← Baca Pertanyaan</button>` : ''}
             </div>
-            <div class="answer-top-row">
-              <h2>${step.answerHeader}</h2>
-              ${!locked ? `<button class="btn-secondary btn-sm" id="btn-back-question">← Baca Pertanyaan</button>` : ''}
-            </div>
+            <h2 class="puzzle-clean-title">${step.answerHeader}</h2>
 
             ${
               step.isProductCards
                 ? `
-                  <div class="therapy-cards-grid">
+                  <!-- BAGIAN F: HANYA Nama Produk & Zat Aktif, TANPA Deskripsi Obat! -->
+                  <div class="apothecary-shelf-grid">
                     ${step.options
                       .map(
                         (opt) => `
-                      <button class="therapy-card" data-ans="${opt.id}" ${locked ? 'disabled' : ''}>
-                        <span class="tc-tag">${opt.meta}</span>
-                        <h4>${opt.name}</h4>
-                        <div class="tc-active-ing">Zat aktif: <strong>${opt.activeIngredient}</strong></div>
-                        <p>${opt.desc}</p>
-                        <span class="tc-cta">Pilih Produk Ini ▸</span>
+                      <button class="medicine-vial-btn" data-ans="${opt.id}" ${solved ? 'disabled' : ''}>
+                        <span class="vial-emblem">💊</span>
+                        <strong class="vial-name">${opt.name}</strong>
+                        <span class="vial-ing">${opt.activeIngredient}</span>
                       </button>
                     `
                       )
@@ -437,7 +399,7 @@ export function renderLevel1Screen(container) {
                     ${step.options
                       .map(
                         (opt) => `
-                      <button class="puzzle-option-btn" data-ans="${opt.id}" ${locked ? 'disabled' : ''}>
+                      <button class="puzzle-option-btn" data-ans="${opt.id}" ${solved ? 'disabled' : ''}>
                         <span class="opt-bullet">✦</span>
                         <span>${opt.label}</span>
                       </button>
@@ -451,15 +413,15 @@ export function renderLevel1Screen(container) {
             ${
               answerResult
                 ? `<div class="puzzle-feedback ${answerResult.ok ? 'fb-ok' : 'fb-err'}">
-                    <strong>${answerResult.ok ? '✓ Keputusan Tepat!' : '✕ Keputusan Belum Tepat — Kasus Harus Diulang'}</strong>
+                    <strong>${answerResult.ok ? '✓ Keputusan Tepat!' : '⚠ Pilihan Belum Tepat'}</strong>
                     <p>${answerResult.feedback}</p>
                     <div class="fb-action-row">
                       ${
                         answerResult.ok
                           ? `<button class="btn-gold btn-lg" id="btn-next-step">
-                              ${stepIdx < LEVEL_1_CONTENT.steps.length - 1 ? 'Lanjut ke Tahap Berikutnya ▸' : 'Selesaikan Kasus ✦'}
+                              ${stepIdx < LEVEL_1_CONTENT.steps.length - 1 ? 'Lanjut ke Tahap Berikutnya ▸' : 'Selesaikan Misi ✦'}
                             </button>`
-                          : `<button class="btn-danger btn-lg" id="btn-restart-case">↻ Ulangi Kasus dari Awal</button>`
+                          : `<button class="btn-secondary" id="btn-open-nb-err">📒 Cek Catatan Kasus</button>`
                       }
                     </div>
                   </div>`
@@ -469,15 +431,21 @@ export function renderLevel1Screen(container) {
         </div>
       `;
 
-      stageEl.querySelector('#btn-back-question')?.addEventListener('click', () => {
+      stageEl.querySelector('#btn-back-q')?.addEventListener('click', () => {
         sound.click();
         subPhase = 'question';
         render();
       });
 
+      stageEl.querySelector('#btn-open-nb-err')?.addEventListener('click', () => {
+        sound.click();
+        notebookOpen = true;
+        render();
+      });
+
       stageEl.querySelectorAll('[data-ans]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          if (locked) return;
+          if (solved) return;
           const id = btn.getAttribute('data-ans');
           const opt = step.options.find((o) => o.id === id);
           if (!opt) return;
@@ -486,6 +454,7 @@ export function renderLevel1Screen(container) {
             answerResult = { ok: true, feedback: opt.feedback };
           } else {
             sound.error();
+            mistakes += 1;
             answerResult = { ok: false, feedback: opt.feedback };
           }
           render();
@@ -503,35 +472,31 @@ export function renderLevel1Screen(container) {
         }
         render();
       });
-
-      stageEl.querySelector('#btn-restart-case')?.addEventListener('click', () => {
-        restartCaseFromStart();
-      });
     }
   }
 
-  function mountCluePopup(layer, clue) {
-    const already = collectedClues.has(clue.id);
+  function mountCluePopup(layer, room) {
+    const already = collectedClues.has(room.clueId);
     layer.innerHTML = `
       <div class="modal-backdrop">
         <div class="modal-card">
           <div class="modal-header">
-            <h3>${clue.icon} ${clue.locationName} — ${clue.title}</h3>
+            <h3>${room.icon} ${room.name} — ${room.title}</h3>
             <button class="modal-close-btn" id="clue-close">✕</button>
           </div>
           <div class="modal-body">
             <div class="clue-paper-box">
-              <span class="badge-pill">${clue.notebookField}</span>
-              <h4>${clue.summary}</h4>
-              <p>${clue.detail}</p>
+              <span class="badge-pill">${room.notebookField}</span>
+              <h4>${room.summary}</h4>
+              <p>${room.detail}</p>
             </div>
             <div class="pip-mini-quote">
               <img src="./assets/images/pip_portrait.jpg" alt="Pip" />
-              <p>"${clue.pipComment}"</p>
+              <p>"${room.pipComment}"</p>
             </div>
             <div class="clue-modal-actions">
               <button class="btn-gold btn-lg" id="btn-collect-clue">
-                ${already ? '✓ Sudah di Catatan Kasus' : '✦ Simpan ke Catatan Kasus'}
+                ${already ? '✓ Tersimpan di Catatan Kasus' : '✦ Simpan ke Catatan Kasus'}
               </button>
             </div>
           </div>
@@ -546,9 +511,9 @@ export function renderLevel1Screen(container) {
 
     layer.querySelector('#btn-collect-clue')?.addEventListener('click', () => {
       if (!already) {
-        collectedClues.add(clue.id);
+        collectedClues.add(room.clueId);
         sound.clue();
-        showToast(clue.systemNotice, 'success');
+        showToast(room.systemNotice, 'success');
       } else {
         sound.click();
       }
@@ -561,9 +526,10 @@ export function renderLevel1Screen(container) {
   return clearExplorer;
 }
 
-function buildVisualScene(bgUrl, locationLabel) {
+function buildVisualScene(bgUrl, locationLabel, restored = false) {
   return `
-    <div class="full-visual-scene" style="background-image:url('${bgUrl}')">
+    <div class="full-visual-scene full-bleed-scene ${restored ? 'is-world-restored' : ''}" style="background-image:url('${bgUrl}')">
+      ${restored ? `<div class="restored-sunbeams" aria-hidden="true"></div>` : ''}
       <div class="scene-location-ribbon">📍 ${locationLabel}</div>
     </div>
   `;
