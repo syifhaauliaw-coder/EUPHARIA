@@ -1,16 +1,16 @@
 // EUPHARIA Application Router & Bootstrap
 import { store } from './state/store.js';
-import { renderLandingScreen } from './screens/LandingScreen.js';
-import { renderAccessScreen } from './screens/AccessScreen.js';
-import { renderCharacterScreen } from './screens/CharacterScreen.js';
-import { renderOpeningIntroScreen } from './screens/OpeningIntroScreen.js';
-import { renderMainHubScreen } from './screens/MainHubScreen.js';
-import { renderWorldMapScreen } from './screens/WorldMapScreen.js';
-import { renderWorldLobbyScreen } from './screens/WorldLobbyScreen.js';
-import { renderLevel1Screen } from './screens/Level1Screen.js';
-import { renderLevel2Screen } from './screens/Level2Screen.js';
-import { renderLevelResultScreen } from './screens/LevelResultScreen.js';
-import { renderCompletionScreen } from './screens/CompletionScreen.js';
+import { renderLandingScreen } from './screens/LandingScreen.js?v=20261206b';
+import { renderAccessScreen } from './screens/AccessScreen.js?v=20261206b';
+import { renderCharacterScreen } from './screens/CharacterScreen.js?v=20261206b';
+import { renderOpeningIntroScreen } from './screens/OpeningIntroScreen.js?v=20261206b';
+import { renderMainHubScreen } from './screens/MainHubScreen.js?v=20261206b';
+import { renderWorldMapScreen } from './screens/WorldMapScreen.js?v=20261206b';
+import { renderWorldLobbyScreen } from './screens/WorldLobbyScreen.js?v=20261206b';
+import { renderLevel1Screen } from './screens/Level1Screen.js?v=20261206b';
+import { renderLevel2Screen } from './screens/Level2Screen.js?v=20261206b';
+import { renderLevelResultScreen } from './screens/LevelResultScreen.js?v=20261206b';
+import { renderCompletionScreen } from './screens/CompletionScreen.js?v=20261206b';
 
 const appRoot = document.getElementById('app');
 let currentCleanup = null;
