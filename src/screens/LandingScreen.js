@@ -42,11 +42,14 @@ export function renderLandingScreen(container) {
             <button class="btn-landing-soft" id="btn-settings">⚙️ Pengaturan</button>
           </div>
         </div>
-      </div>
 
-      <div class="landing-pip-float">
-        <img src="./assets/images/pip_portrait.jpg" alt="Pip" />
-        <span>"Lima kerajaan farmasi menanti langkah pertamamu ✨"</span>
+        <div class="landing-pip-center">
+          <img src="./assets/images/pip_portrait.jpg" alt="Pip" />
+          <div class="landing-pip-text">
+            <strong>Pip · Sahabat Pengetahuan</strong>
+            <span>"Halo, Apprentice! Lima kerajaan farmasi menanti langkah pertamamu — ayo pecahkan misteri, racik ilmu, dan nyalakan kembali cahaya The Pharmacrystal bersama! ✨"</span>
+          </div>
+        </div>
       </div>
     </div>
   `;

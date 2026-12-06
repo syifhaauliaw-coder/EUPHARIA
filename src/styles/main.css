@@ -3640,8 +3640,8 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 24px;
-  padding: 20px 0 64px;
+  gap: 20px;
+  padding: 24px 0 28px;
 }
 
 .logo-emblem-center {
@@ -3678,32 +3678,58 @@ button:disabled {
   gap: 8px;
 }
 
-.landing-pip-float {
-  position: fixed;
-  left: 22px;
-  bottom: 20px;
-  z-index: 4;
+.landing-pill-row .btn-landing-soft {
   display: flex;
   align-items: center;
-  gap: 12px;
-  background: rgba(250, 241, 248, 0.9);
-  backdrop-filter: blur(10px);
-  border: 2px solid var(--gold);
-  border-radius: var(--radius-pill);
-  padding: 7px 18px 7px 7px;
-  max-width: 390px;
-  box-shadow: var(--shadow-card);
-  font-weight: 700;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  padding: 10px 10px;
   font-size: 0.86rem;
-  color: var(--deep-purple);
 }
 
-.landing-pip-float img {
-  width: 48px;
-  height: 48px;
+.landing-pip-center {
+  margin-top: 6px;
+  width: min(640px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  background: rgba(250, 241, 248, 0.92);
+  backdrop-filter: blur(12px);
+  border: 2.5px solid var(--gold);
+  border-radius: 999px;
+  padding: 10px 24px 10px 10px;
+  box-shadow: 0 12px 30px rgba(36, 17, 61, 0.28), var(--shadow-gold);
+}
+
+.landing-pip-center img {
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  border: 2px solid var(--gold);
+  border: 2.5px solid var(--gold);
   object-fit: cover;
+  flex-shrink: 0;
+}
+
+.landing-pip-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.landing-pip-text strong {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--royal-purple);
+  text-transform: uppercase;
+}
+
+.landing-pip-text span {
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--deep-purple);
 }
 
 /* ---------- Bagian A.2: Simplified 4-Step How to Play ---------- */
@@ -4560,7 +4586,7 @@ button:disabled {
 
 @media (max-width: 960px) {
   .landing-pill-row { grid-template-columns: repeat(2, 1fr); }
-  .landing-pip-float { position: static; margin-top: 10px; }
+  .landing-pip-center { border-radius: 24px; padding: 12px 16px; }
   .help-simple-grid { grid-template-columns: 1fr; }
   .kingdom-thumb-strip { grid-template-columns: repeat(3, 1fr); }
   .lobby-banner-overlay { grid-template-columns: 1fr; }
