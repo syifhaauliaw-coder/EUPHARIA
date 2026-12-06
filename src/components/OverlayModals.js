@@ -1,12 +1,12 @@
 // Modal Global: Tas/Inventaris, Kodeks, Pencapaian, Profil & Lemari Busana (dengan Thumbnail Visual!), Papan Misi, Tautkan Akun, Pengaturan, Cara Bermain Singkat
-import { CATALOG_ITEMS, CUSTOMIZATION_CATEGORIES } from '../data/catalog.js';
+import { CATALOG_ITEMS, CUSTOMIZATION_CATEGORIES, HERO_CLASSES } from '../data/catalog.js';
 import { EDUCATIONAL_DISCLAIMER, LEVELS_META } from '../data/worlds.js';
 import { store, showToast, xpRequiredForLevel } from '../state/store.js';
 import { sound } from '../state/sound.js';
 import { renderAvatarSVG, renderOptionThumbnailSVG } from './AvatarRenderer.js';
 
 let activeModalType = null;
-let wardrobeTab = 'hairStyle';
+let wardrobeTab = 'hero';
 let selectedInventoryId = null;
 
 export function closeModal() {
@@ -257,6 +257,7 @@ function buildProfileWardrobeHtml() {
 
       <div class="wardrobe-right">
         <div class="cat-tabs">
+          <button class="cat-tab ${wardrobeTab === 'hero' ? 'active' : ''}" data-wardrobe-tab="hero">⭐ 10 Karakter</button>
           ${CUSTOMIZATION_CATEGORIES.map(
             (c) =>
               `<button class="cat-tab ${c.id === wardrobeTab ? 'active' : ''}" data-wardrobe-tab="${c.id}">${c.icon} ${c.label}</button>`
@@ -264,27 +265,40 @@ function buildProfileWardrobeHtml() {
         </div>
 
         <div class="wardrobe-items-grid">
-          ${items
-            .map((item) => {
-              const owned = store.isItemOwned(item.category, item.id);
-              const equipped = p.appearance[item.category] === item.id;
-              const canAfford = p.coins >= item.price;
-              return `
-                <button class="wardrobe-item ${equipped ? 'is-equipped' : ''} ${!owned ? 'is-locked' : ''}"
-                        data-wardrobe-buy="${item.category}|${item.id}">
-                  <div class="option-thumb-wrap">${renderOptionThumbnailSVG(item.category, item.id, p.appearance)}</div>
-                  <span class="item-label">${item.label}</span>
-                  ${
-                    equipped
-                      ? `<span class="item-tag tag-equipped">Dipakai</span>`
-                      : owned
-                      ? `<span class="item-tag tag-owned">Dimiliki</span>`
-                      : `<span class="item-tag ${canAfford ? 'tag-buyable' : 'tag-locked'}">🔒 ${item.price} 🪙</span>`
-                  }
-                </button>
-              `;
-            })
-            .join('')}
+          ${
+            wardrobeTab === 'hero'
+              ? HERO_CLASSES.map((h) => {
+                  const active = (p.appearance.heroId || 'f_sorceress') === h.id && (p.appearance.outfit || 'apprentice_robe') === 'apprentice_robe';
+                  return `
+                    <button class="wardrobe-item ${active ? 'is-equipped' : ''}" data-wardrobe-hero="${h.id}|${h.gender}">
+                      <div class="option-thumb-wrap"><img src="${h.portImg}" alt="${h.name}" class="opt-port-thumb" /></div>
+                      <span class="item-label">${h.name}</span>
+                      <span class="item-tag ${active ? 'tag-equipped' : 'tag-owned'}">${active ? 'Dipakai' : h.gender === 'feminine' ? '♀ Perempuan' : '♂ Laki-laki'}</span>
+                    </button>
+                  `;
+                }).join('')
+              : items
+                  .map((item) => {
+                    const owned = store.isItemOwned(item.category, item.id);
+                    const equipped = p.appearance[item.category] === item.id;
+                    const canAfford = p.coins >= item.price;
+                    return `
+                      <button class="wardrobe-item ${equipped ? 'is-equipped' : ''} ${!owned ? 'is-locked' : ''}"
+                              data-wardrobe-buy="${item.category}|${item.id}">
+                        <div class="option-thumb-wrap">${renderOptionThumbnailSVG(item.category, item.id, p.appearance)}</div>
+                        <span class="item-label">${item.label}</span>
+                        ${
+                          equipped
+                            ? `<span class="item-tag tag-equipped">Dipakai</span>`
+                            : owned
+                            ? `<span class="item-tag tag-owned">Dimiliki</span>`
+                            : `<span class="item-tag ${canAfford ? 'tag-buyable' : 'tag-locked'}">🔒 ${item.price} 🪙</span>`
+                        }
+                      </button>
+                    `;
+                  })
+                  .join('')
+          }
         </div>
       </div>
     </div>
@@ -445,6 +459,15 @@ function bindModalBodyEvents(root) {
     btn.addEventListener('click', () => {
       sound.click();
       wardrobeTab = btn.getAttribute('data-wardrobe-tab');
+      renderActiveModal();
+    });
+  });
+
+  root.querySelectorAll('[data-wardrobe-hero]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [hid, gen] = btn.getAttribute('data-wardrobe-hero').split('|');
+      sound.sparkle();
+      store.selectHeroClass(hid, gen);
       renderActiveModal();
     });
   });

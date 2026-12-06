@@ -6008,3 +6008,165 @@ button:disabled {
     height: 270px;
   }
 }
+
+
+/* =====================================================================
+   10 HERO CLASSES MMORPG CHARACTER SELECTION GRID + STAT BARS
+   ===================================================================== */
+.chibi-rig.is-clean-portrait .chibi-sprite-img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  margin-top: 0;
+}
+
+.opt-port-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.opt-full-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.aura-orb-thumb,
+.acc-icon-thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  color: var(--champagne);
+  border: 2px solid var(--gold);
+  background: radial-gradient(circle, rgba(150, 115, 200, 0.45), rgba(33, 19, 47, 0.9));
+}
+
+.gender-pill-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.gswitch-btn {
+  background: rgba(250, 241, 248, 0.08);
+  color: var(--soft-lilac);
+  border: 1.5px solid rgba(214, 182, 108, 0.35);
+  border-radius: 11px;
+  padding: 8px 6px;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.gswitch-btn.active {
+  background: linear-gradient(135deg, var(--orchid), var(--royal-purple));
+  color: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 14px rgba(214, 182, 108, 0.4);
+}
+
+.hero-class-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.hero-class-card {
+  background: linear-gradient(160deg, rgba(48, 38, 94, 0.72), rgba(24, 18, 44, 0.92));
+  border: 2px solid rgba(150, 115, 200, 0.42);
+  border-radius: 13px;
+  padding: 5px 5px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--champagne);
+}
+
+.hero-class-card:hover {
+  border-color: var(--gold);
+}
+
+.hero-class-card.is-selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(214, 182, 108, 0.78);
+  background: linear-gradient(160deg, rgba(89, 52, 119, 0.9), rgba(36, 20, 58, 0.95));
+}
+
+.hero-card-port {
+  width: 100%;
+  aspect-ratio: 16 / 11;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 182, 108, 0.35);
+  background: rgba(23, 21, 47, 0.7);
+}
+
+.hero-card-port img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.hero-card-port.random-orb {
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+  background: radial-gradient(circle, rgba(214, 182, 108, 0.32), rgba(36, 17, 61, 0.88));
+}
+
+.hero-class-card span {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* RPG Stat Bars (Magic Power, Mana, Defense, Speed) */
+.hero-stats-box {
+  background: rgba(15, 11, 30, 0.56);
+  border: 1px solid rgba(214, 182, 108, 0.35);
+  border-radius: 13px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.stat-bar-row {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--soft-lilac);
+}
+
+.stat-track {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}
+
+.fill-magic { background: linear-gradient(90deg, #49A9A1, #7CE6F2); }
+.fill-mana  { background: linear-gradient(90deg, #9673C8, #EBC9E2); }
+.fill-def   { background: linear-gradient(90deg, #D6B66C, #F8DF9F); }
+.fill-spd   { background: linear-gradient(90deg, #2E9E76, #A4D9D1); }

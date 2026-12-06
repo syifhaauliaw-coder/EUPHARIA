@@ -1,38 +1,27 @@
-// Studio-Painted Cute Fantasy RPG Anime Chibi Avatar Engine (Terinspirasi Referensi Visual Eupharia)
-// Menggunakan 8 sprite anime-chibi transparan berkualitas studio + layer ekspresi, aura warna, & aksesori melayang!
-import { findCatalogItem } from '../data/catalog.js';
+// Renderer Karakter Chibi 10 Kelas Hero (5 Perempuan + 5 Laki-laki) — Konsisten di Seluruh Game!
+import { findCatalogItem, findHeroById } from '../data/catalog.js';
 
-const SPRITE_MAP = {
+const BONUS_OUTFIT_SPRITES = {
   feminine: {
-    apprentice_robe: './assets/sprites/chibi_f_robe.png',
     alchemist_tunic: './assets/sprites/chibi_f_alchemist.png',
     scholar_vest: './assets/sprites/chibi_f_scholar.png',
     royal_coat: './assets/sprites/chibi_f_royal.png',
   },
   masculine: {
-    apprentice_robe: './assets/sprites/chibi_m_robe.png',
     alchemist_tunic: './assets/sprites/chibi_m_alchemist.png',
     scholar_vest: './assets/sprites/chibi_m_scholar.png',
     royal_coat: './assets/sprites/chibi_m_royal.png',
   },
 };
 
-const HAIR_AURA_FILTERS = {
-  black: { filter: 'contrast(1.06) brightness(0.95)', aura: '#4C4266' },
-  brown: { filter: 'none', aura: '#D6B66C' },
-  blonde: { filter: 'brightness(1.06) saturate(1.08)', aura: '#F7DD9F' },
-  red: { filter: 'saturate(1.16) sepia(0.08)', aura: '#E07A68' },
-  silver: { filter: 'brightness(1.05) saturate(0.84)', aura: '#DCE6F5' },
-  emerald: { filter: 'saturate(1.12)', aura: '#49A9A1' },
-  lavender: { filter: 'saturate(1.14)', aura: '#C18EBE' },
-};
-
-const SKIN_WARMTH = {
-  light: 'brightness(1.03)',
-  ivory: 'brightness(1.0)',
-  medium: 'brightness(0.96) saturate(1.06)',
-  tan: 'brightness(0.91) sepia(0.1) saturate(1.12)',
-  deep: 'brightness(0.84) contrast(1.08) sepia(0.14)',
+const AURA_COLORS = {
+  black: '#6556A5',
+  brown: '#D6B66C',
+  blonde: '#F7DD9F',
+  red: '#E87354',
+  silver: '#DCE6F5',
+  emerald: '#49A9A1',
+  lavender: '#C18EBE',
 };
 
 const EXPRESSION_EMOTES = {
@@ -46,11 +35,25 @@ const EXPRESSION_EMOTES = {
 export function getChibiSpriteSrc(appearance) {
   const gender = appearance?.gender === 'masculine' ? 'masculine' : 'feminine';
   const outfit = appearance?.outfit || 'apprentice_robe';
-  return SPRITE_MAP[gender][outfit] || SPRITE_MAP[gender].apprentice_robe;
+  if (outfit !== 'apprentice_robe' && BONUS_OUTFIT_SPRITES[gender]?.[outfit]) {
+    return BONUS_OUTFIT_SPRITES[gender][outfit];
+  }
+  const hero = findHeroById(appearance?.heroId, gender);
+  return hero.fullImg;
+}
+
+export function getHeroPortraitSrc(appearance) {
+  const gender = appearance?.gender === 'masculine' ? 'masculine' : 'feminine';
+  const outfit = appearance?.outfit || 'apprentice_robe';
+  if (outfit !== 'apprentice_robe' && BONUS_OUTFIT_SPRITES[gender]?.[outfit]) {
+    return BONUS_OUTFIT_SPRITES[gender][outfit];
+  }
+  const hero = findHeroById(appearance?.heroId, gender);
+  return hero.portImg;
 }
 
 function renderAccessoryOverlay(accessory, mode) {
-  if (!accessory || accessory === 'none' || mode === 'outfit-thumb') return '';
+  if (!accessory || accessory === 'none' || mode === 'portrait') return '';
   if (accessory === 'wizard_hat') {
     return `
       <svg class="chibi-acc acc-hat" viewBox="0 0 120 75" aria-hidden="true">
@@ -94,106 +97,62 @@ function renderAccessoryOverlay(accessory, mode) {
         <path d="M16 32 Q18 48 32 48 Q46 48 48 32 Z" fill="#9673C8" stroke="#D6B66C" stroke-width="2.6"/>
         <line x1="38" y1="14" x2="29" y2="33" stroke="#F2E8D5" stroke-width="4.5" stroke-linecap="round"/>
         <circle cx="14" cy="18" r="3" fill="#D6B66C"/>
-        <circle cx="50" cy="48" r="2.6" fill="#EBC9E2"/>
       </svg>
     `;
   }
   return '';
 }
 
-/**
- * Renders the studio-painted anime chibi Apprentice consistently across all screens.
- * mode: 'full' | 'portrait' | 'sprite' | 'outfit-thumb'
- * animState: 'idle' | 'walking'
- */
 export function renderAvatarSVG(appearance, mode = 'full', animState = 'idle') {
-  const src = getChibiSpriteSrc(appearance);
-  const hairKey = appearance?.hairColor || 'brown';
-  const skinKey = appearance?.skinTone || 'light';
+  const hero = findHeroById(appearance?.heroId, appearance?.gender || 'feminine');
+  const isPortrait = mode === 'portrait';
+  const src = isPortrait ? getHeroPortraitSrc(appearance) : getChibiSpriteSrc(appearance);
+  const auraCol = AURA_COLORS[appearance?.hairColor] || hero.accent || '#D6B66C';
   const exprKey = appearance?.expression || 'smile';
-  const accKey = appearance?.accessory || 'none';
-  const hairMeta = HAIR_AURA_FILTERS[hairKey] || HAIR_AURA_FILTERS.brown;
-  const skinFilter = SKIN_WARMTH[skinKey] || '';
-  const combinedFilter = [hairMeta.filter !== 'none' ? hairMeta.filter : '', skinFilter].filter(Boolean).join(' ') || 'none';
   const emote = EXPRESSION_EMOTES[exprKey] || EXPRESSION_EMOTES.smile;
-
+  const accHtml = renderAccessoryOverlay(appearance?.accessory, mode);
   const showEmote = mode === 'full' && exprKey !== 'smile';
-  const accHtml = renderAccessoryOverlay(accKey, mode);
+  const isCustomBonusOutfit = appearance?.outfit && appearance.outfit !== 'apprentice_robe';
 
   return `
-    <div class="avatar-svg chibi-rig mode-${mode} char-state-${animState}" style="--chibi-aura:${hairMeta.aura};">
+    <div class="avatar-svg chibi-rig mode-${mode} char-state-${animState} ${isPortrait && !isCustomBonusOutfit ? 'is-clean-portrait' : ''}"
+         style="--chibi-aura:${auraCol};">
       <div class="chibi-aura-glow" aria-hidden="true"></div>
-      <img src="${src}"
-           alt="Apprentice Eupharia"
-           class="chibi-sprite-img"
-           style="filter:${combinedFilter};"
-           draggable="false" />
+      <img src="${src}" alt="${hero.name}" class="chibi-sprite-img" draggable="false" />
       ${accHtml}
       ${showEmote ? `<span class="chibi-emote-bubble" title="${emote.badge}">${emote.icon}</span>` : ''}
     </div>
   `;
 }
 
-// Thumbnail Ilustrasi Visual untuk Setiap Kartu Opsi di Kustomisasi Karakter & Lemari Busana
 export function renderOptionThumbnailSVG(category, itemId, currentAppearance) {
   const preview = { ...currentAppearance, [category]: itemId };
-
-  if (category === 'gender' || category === 'outfit') {
-    return renderAvatarSVG(preview, category === 'outfit' ? 'outfit-thumb' : 'portrait', 'idle');
+  if (category === 'outfit') {
+    const src = getChibiSpriteSrc(preview);
+    return `<img src="${src}" alt="${itemId}" class="opt-full-thumb" />`;
   }
-
-  if (category === 'hairColor' || category === 'skinTone') {
+  if (category === 'hairColor') {
     const item = findCatalogItem(category, itemId);
-    const col = item?.color || '#9673C8';
-    const hi = item?.highlight || item?.shadow || '#FAF1F8';
-    return `
-      <div class="thumb-chibi-swatch">
-        ${renderAvatarSVG(preview, 'portrait', 'idle')}
-        <span class="swatch-gem" style="background:radial-gradient(circle at 35% 30%, ${hi}, ${col});"></span>
-      </div>
-    `;
+    const col = item?.color || '#D6B66C';
+    const hi = item?.highlight || '#FAF1F8';
+    return `<div class="aura-orb-thumb" style="background:radial-gradient(circle at 35% 30%, ${hi}, ${col}); box-shadow:0 0 18px ${col};">✦</div>`;
   }
-
   if (category === 'expression') {
     const em = EXPRESSION_EMOTES[itemId] || EXPRESSION_EMOTES.smile;
     return `
       <div class="thumb-chibi-swatch">
-        ${renderAvatarSVG(preview, 'portrait', 'idle')}
+        <img src="${getHeroPortraitSrc(currentAppearance)}" alt="${em.badge}" class="opt-port-thumb" />
         <span class="thumb-emote-tag">${em.icon}</span>
       </div>
     `;
   }
-
-  if (category === 'accessory') {
-    const icons = {
-      none: '✦',
-      beret: '🎨',
-      glasses: '👓',
-      wizard_hat: '🧙',
-      monocle: '🧐',
-      mortar_pin: '⚗️',
-    };
-    return `
-      <div class="thumb-chibi-swatch">
-        ${renderAvatarSVG(preview, 'portrait', 'idle')}
-        <span class="thumb-emote-tag">${icons[itemId] || '✦'}</span>
-      </div>
-    `;
-  }
-
-  // hairStyle: chibi portrait framed with subtle hairstyle crest
-  const hairIcons = {
-    bob: '✿',
-    messy: '⚡',
-    long: '〰',
-    wavy: '🌊',
-    braided: '👑',
-    ponytail: '🎀',
+  const accIcons = {
+    none: '✦',
+    beret: '🎨',
+    glasses: '👓',
+    wizard_hat: '🧙',
+    monocle: '🧐',
+    mortar_pin: '⚗️',
   };
-  return `
-    <div class="thumb-chibi-swatch">
-      ${renderAvatarSVG(preview, 'portrait', 'idle')}
-      <span class="thumb-emote-tag">${hairIcons[itemId] || '✦'}</span>
-    </div>
-  `;
+  return `<div class="acc-icon-thumb">${accIcons[itemId] || '✦'}</div>`;
 }

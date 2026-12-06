@@ -269,6 +269,15 @@ class GameStore {
     }
   }
 
+  selectHeroClass(heroId, gender) {
+    if (!this.state) return;
+    this.state.player.appearance.heroId = heroId;
+    this.state.player.appearance.gender = gender;
+    this.state.player.appearance.outfit = 'apprentice_robe';
+    this.save(true);
+    this._emit();
+  }
+
   buyAndEquipItem(category, itemId) {
     const item = findCatalogItem(category, itemId);
     if (!item || !this.state) return { ok: false, error: 'Item tidak ditemukan.' };
