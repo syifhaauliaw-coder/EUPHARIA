@@ -3690,7 +3690,7 @@ button:disabled {
 
 .landing-pip-center {
   margin-top: 6px;
-  width: min(640px, 100%);
+  width: min(620px, 100%);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -3698,14 +3698,14 @@ button:disabled {
   background: rgba(250, 241, 248, 0.92);
   backdrop-filter: blur(12px);
   border: 2.5px solid var(--gold);
-  border-radius: 999px;
-  padding: 10px 24px 10px 10px;
+  border-radius: 40px;
+  padding: 12px 24px 12px 14px;
   box-shadow: 0 12px 30px rgba(36, 17, 61, 0.28), var(--shadow-gold);
 }
 
 .landing-pip-center img {
-  width: 58px;
-  height: 58px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   border: 2.5px solid var(--gold);
   object-fit: cover;
@@ -3713,9 +3713,11 @@ button:disabled {
 }
 
 .landing-pip-text {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .landing-pip-text strong {
@@ -3726,10 +3728,13 @@ button:disabled {
 }
 
 .landing-pip-text span {
+  display: block;
   font-weight: 700;
   font-size: 0.9rem;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--deep-purple);
+  text-align: justify;
+  text-justify: inter-word;
 }
 
 /* ---------- Bagian A.2: Simplified 4-Step How to Play ---------- */

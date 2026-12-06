@@ -47,7 +47,7 @@ export function renderLandingScreen(container) {
           <img src="./assets/images/pip_portrait.jpg" alt="Pip" />
           <div class="landing-pip-text">
             <strong>Pip · Sahabat Pengetahuan</strong>
-            <span>"Halo, Apprentice! Lima kerajaan farmasi menanti langkah pertamamu — ayo pecahkan misteri, racik ilmu, dan nyalakan kembali cahaya The Pharmacrystal bersama! ✨"</span>
+            <span>"Halo, Apprentice! Lima kerajaan farmasi menanti langkah pertamamu! Ayo pecahkan misteri, racik ilmu, dan nyalakan kembali cahaya The Pharmacrystal bersama!"</span>
           </div>
         </div>
       </div>

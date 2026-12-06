@@ -1,6 +1,6 @@
 // EUPHARIA Application Router & Bootstrap
 import { store } from './state/store.js';
-import { renderLandingScreen } from './screens/LandingScreen.js?v=20261206c';
+import { renderLandingScreen } from './screens/LandingScreen.js?v=20261206d';
 import { renderAccessScreen } from './screens/AccessScreen.js?v=20261206c';
 import { renderCharacterScreen } from './screens/CharacterScreen.js?v=20261206c';
 import { renderOpeningIntroScreen } from './screens/OpeningIntroScreen.js?v=20261206c';
