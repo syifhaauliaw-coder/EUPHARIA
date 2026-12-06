@@ -3,7 +3,7 @@ import { store } from './state/store.js';
 import { renderLandingScreen } from './screens/LandingScreen.js?v=20261206d';
 import { renderAccessScreen } from './screens/AccessScreen.js?v=20261206c';
 import { renderCharacterScreen } from './screens/CharacterScreen.js?v=20261206c';
-import { renderOpeningIntroScreen } from './screens/OpeningIntroScreen.js?v=20261206c';
+import { renderOpeningIntroScreen } from './screens/OpeningIntroScreen.js?v=20261206e';
 import { renderMainHubScreen } from './screens/MainHubScreen.js?v=20261206c';
 import { renderWorldMapScreen } from './screens/WorldMapScreen.js?v=20261206c';
 import { renderWorldLobbyScreen } from './screens/WorldLobbyScreen.js?v=20261206c';

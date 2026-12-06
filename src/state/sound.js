@@ -10,6 +10,8 @@ class SoundEngine {
     this.duckFactor = 1.0;
     this.cachedVoice = null;
     this._speechToken = 0;
+    this._audioCache = new Map();
+    this._activeAudio = null;
 
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       const refreshVoice = () => {
@@ -27,13 +29,13 @@ class SoundEngine {
 
     const idVoices = voices.filter((v) => (v.lang || '').toLowerCase().startsWith('id'));
     if (idVoices.length) {
-      // Prioritaskan suara neural/natural hangat (Edge Ardi/Gadis Natural, Google Bahasa Indonesia)
+      // Prioritaskan suara perempuan muda Indonesia yang natural & ramah (Gadis Natural, Google Bahasa Indonesia, Damayanti)
       const preferredOrder = [
-        /ardi.*natural|ardi.*online/i,
         /gadis.*natural|gadis.*online/i,
         /google.*bahasa|google.*indones/i,
+        /damayanti/i,
+        /female|perempuan|gadis/i,
         /natural|neural|online/i,
-        /ardi|andika|damayanti/i,
       ];
       for (const rx of preferredOrder) {
         const hit = idVoices.find((v) => rx.test(v.name));
@@ -42,6 +44,30 @@ class SoundEngine {
       return idVoices[0];
     }
     return voices.find((v) => /natural|neural|google/i.test(v.name)) || voices[0];
+  }
+
+  preloadVoiceOvers(urls = []) {
+    if (typeof Audio === 'undefined') return;
+    for (const url of urls) {
+      if (!url || this._audioCache.has(url)) continue;
+      const a = new Audio(url);
+      a.preload = 'auto';
+      a.load();
+      this._audioCache.set(url, a);
+    }
+  }
+
+  // Panduan fonetik khusus fallback Web Speech API (hanya dipakai jika berkas MP3 tidak dapat dimuat)
+  _applyIndonesianEnglishPhonetics(text) {
+    return text
+      .replace(/\bThe Pharmacrystal\b/gi, 'De Farmakristal')
+      .replace(/\bEupharia\b/gi, 'Yufaria')
+      .replace(/\bApothecaria\b/gi, 'Apotekaria')
+      .replace(/\bAlchemora\b/gi, 'Alkemora')
+      .replace(/\bBiovale\b/gi, 'Bayovel')
+      .replace(/\bMicroterra\b/gi, 'Maikrotera')
+      .replace(/\bVeridica\b/gi, 'Veridika')
+      .replace(/\bApprentice\b/gi, 'Aprentis');
   }
 
   setEnabled(val) {
@@ -53,7 +79,7 @@ class SoundEngine {
   }
 
   setDucking(isSpeaking) {
-    this.duckFactor = isSpeaking ? 0.45 : 1.0;
+    this.duckFactor = isSpeaking ? 0.38 : 1.0;
   }
 
   _ensureCtx() {
@@ -232,12 +258,13 @@ class SoundEngine {
   }
 
   /**
-   * Storyteller Voice-Over Sinematik:
-   * - Memilih suara neural hangat/dalam terbaik yang tersedia di browser.
-   * - Artikulasi lambat, dalam, dramatis, dengan jeda alami antar kalimat.
+   * Storyteller Voice-Over Studio Perempuan Muda Indonesia:
+   * - Memutar berkas audio neural berkualitas studio (id-ID-GadisNeural) yang hangat, ramah, natural, & artikulatif.
+   * - Otomatis menurunkan musik latar (audio ducking) agar suara narasi jernih dan stabil.
    * - Memanggil onDone() TEPAT setelah narator selesai berbicara (tidak pernah memotong kalimat!).
+   * - Dilengkapi fallback otomatis ke Web Speech API perempuan Indonesia bila audio gagal dimuat.
    */
-  narrate(text, { enabled = true, rate = 0.87, pitch = 0.86, onDone = null } = {}) {
+  narrate(text, { enabled = true, audioSrc = null, rate = 0.96, pitch = 1.04, onDone = null } = {}) {
     this.stopSpeech();
     const token = ++this._speechToken;
 
@@ -247,23 +274,14 @@ class SoundEngine {
     }
 
     const words = text.trim().split(/\s+/).length;
-    const fallbackMs = Math.max(3600, Math.round(words * 560 + 1200));
+    const fallbackMs = Math.max(3600, Math.round(words * 540 + 1100));
 
-    if (!this.enabled || !enabled || typeof window === 'undefined' || !window.speechSynthesis) {
+    if (!this.enabled || !enabled) {
       this._fallbackTimer = setTimeout(() => {
         if (token === this._speechToken) onDone?.();
       }, fallbackMs);
       return;
     }
-
-    const voice = this.cachedVoice || this._pickBestStorytellerVoice();
-    this.cachedVoice = voice;
-
-    // Pecah menjadi frasa kalimat agar ada tarikan napas alami dan artikulasi lebih jelas
-    const clauses = text
-      .split(/(?<=[.!?;—])\s+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
 
     let finished = false;
     const finishOnce = () => {
@@ -274,46 +292,109 @@ class SoundEngine {
       onDone?.();
     };
 
-    // Pengaman apabila browser tidak menembak event onend (jarang terjadi, tapi menjamin film tidak macet)
-    const safetyTimer = setTimeout(finishOnce, Math.max(12000, words * 950 + 4500));
+    const safetyTimer = setTimeout(finishOnce, Math.max(14000, words * 980 + 4500));
 
-    this.setDucking(true);
-
-    const speakClause = (idx) => {
-      if (token !== this._speechToken) return;
-      if (idx >= clauses.length) {
-        finishOnce();
+    const runSpeechFallback = () => {
+      if (finished || token !== this._speechToken) return;
+      if (typeof window === 'undefined' || !window.speechSynthesis) {
+        this._fallbackTimer = setTimeout(finishOnce, fallbackMs);
         return;
       }
-      try {
-        const utter = new SpeechSynthesisUtterance(clauses[idx]);
-        if (voice) utter.voice = voice;
-        utter.lang = voice?.lang || 'id-ID';
-        utter.rate = rate;
-        utter.pitch = pitch;
-        utter.volume = 1.0;
 
-        utter.onend = () => {
-          if (token !== this._speechToken) return;
-          if (idx < clauses.length - 1) {
-            setTimeout(() => speakClause(idx + 1), 240);
-          } else {
-            finishOnce();
-          }
-        };
-        utter.onerror = () => {
+      const voice = this.cachedVoice || this._pickBestStorytellerVoice();
+      this.cachedVoice = voice;
+
+      const spokenText = this._applyIndonesianEnglishPhonetics(text);
+      const clauses = spokenText
+        .split(/(?<=[.!?;—])\s+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      this.setDucking(true);
+
+      const speakClause = (idx) => {
+        if (token !== this._speechToken) return;
+        if (idx >= clauses.length) {
           finishOnce();
-        };
-        window.speechSynthesis.speak(utter);
-      } catch (_) {
-        finishOnce();
-      }
+          return;
+        }
+        try {
+          const utter = new SpeechSynthesisUtterance(clauses[idx]);
+          if (voice) utter.voice = voice;
+          utter.lang = voice?.lang || 'id-ID';
+          utter.rate = rate;
+          utter.pitch = pitch;
+          utter.volume = 1.0;
+
+          utter.onend = () => {
+            if (token !== this._speechToken) return;
+            if (idx < clauses.length - 1) {
+              setTimeout(() => speakClause(idx + 1), 220);
+            } else {
+              finishOnce();
+            }
+          };
+          utter.onerror = () => finishOnce();
+          window.speechSynthesis.speak(utter);
+        } catch (_) {
+          finishOnce();
+        }
+      };
+
+      speakClause(0);
     };
 
-    speakClause(0);
+    // Utamakan berkas suara neural studio (MP3)
+    if (audioSrc && typeof Audio !== 'undefined') {
+      try {
+        const audio = this._audioCache.get(audioSrc) || new Audio(audioSrc);
+        this._audioCache.set(audioSrc, audio);
+        audio.pause();
+        audio.currentTime = 0;
+        audio.volume = 1.0;
+        this._activeAudio = audio;
+        this.setDucking(true);
+
+        const cleanup = () => {
+          audio.onended = null;
+          audio.onerror = null;
+        };
+
+        audio.onended = () => {
+          cleanup();
+          if (this._activeAudio === audio) this._activeAudio = null;
+          finishOnce();
+        };
+
+        audio.onerror = () => {
+          cleanup();
+          if (this._activeAudio === audio) this._activeAudio = null;
+          runSpeechFallback();
+        };
+
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            cleanup();
+            if (this._activeAudio === audio) this._activeAudio = null;
+            runSpeechFallback();
+          });
+        }
+        return;
+      } catch (_) {
+        // lanjut fallback Web Speech
+      }
+    }
+
+    runSpeechFallback();
   }
 
   pauseSpeech() {
+    if (this._activeAudio) {
+      try {
+        this._activeAudio.pause();
+      } catch (_) {}
+    }
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       try {
         window.speechSynthesis.pause();
@@ -322,6 +403,11 @@ class SoundEngine {
   }
 
   resumeSpeech() {
+    if (this._activeAudio) {
+      try {
+        this._activeAudio.play().catch(() => {});
+      } catch (_) {}
+    }
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       try {
         window.speechSynthesis.resume();
@@ -333,6 +419,15 @@ class SoundEngine {
     this._speechToken += 1;
     clearTimeout(this._fallbackTimer);
     this.setDucking(false);
+    if (this._activeAudio) {
+      try {
+        this._activeAudio.onended = null;
+        this._activeAudio.onerror = null;
+        this._activeAudio.pause();
+        this._activeAudio.currentTime = 0;
+      } catch (_) {}
+      this._activeAudio = null;
+    }
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       try {
         window.speechSynthesis.cancel();

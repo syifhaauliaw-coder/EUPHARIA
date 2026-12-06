@@ -1,5 +1,5 @@
-// SCR-04: Opening Cinematic 60fps — Tersinkronisasi Penuh dengan Narator Storyteller (Tak Pernah Memotong Suara!)
-import { CinematicFilmEngine } from '../engine/cinematicEngine.js';
+// SCR-04: Opening Cinematic 60fps — Tersinkronisasi Penuh dengan Narator Perempuan Muda Indonesia Studio (Tak Pernah Memotong Suara!)
+import { CinematicFilmEngine, FILM_ACTS } from '../engine/cinematicEngine.js';
 import { store } from '../state/store.js';
 import { sound } from '../state/sound.js';
 
@@ -40,6 +40,7 @@ export function renderOpeningIntroScreen(container) {
   const progEl = container.querySelector('#cinema-progress');
   const pauseBtn = container.querySelector('#btn-cinema-pause');
 
+  sound.preloadVoiceOvers(FILM_ACTS.map((a) => a.voSrc).filter(Boolean));
   sound.startAmbient('cinema');
 
   const engine = new CinematicFilmEngine(canvas, store.state?.player?.appearance, {
@@ -68,8 +69,9 @@ export function renderOpeningIntroScreen(container) {
       if (act.caption) {
         sound.narrate(act.caption, {
           enabled: voEnabled,
-          rate: act.rate ?? 0.86,
-          pitch: act.pitch ?? 0.85,
+          audioSrc: act.voSrc || null,
+          rate: act.rate ?? 0.96,
+          pitch: act.pitch ?? 1.04,
           onDone: () => engine.notifySpeechFinished(act.id),
         });
       } else {
