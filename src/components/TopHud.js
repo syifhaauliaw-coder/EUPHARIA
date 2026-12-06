@@ -15,7 +15,7 @@ export function renderTopHud(options = {}) {
   return `
     <header class="top-hud">
       <div class="hud-left">
-        <button class="hud-profile-chip" data-hud-action="profile" title="Buka Profil & Lemari Busana">
+        <button class="hud-profile-chip" data-hud-action="profile" title="Buka Profil & Koleksi Karakter">
           <div class="hud-avatar-ring">${renderAvatarSVG(p.appearance, 'portrait')}</div>
           <div class="hud-player-meta">
             <div class="hud-name-row">
@@ -28,7 +28,7 @@ export function renderTopHud(options = {}) {
           </div>
         </button>
 
-        <div class="hud-coins-pill" title="Koin Eupharia — digunakan di Lemari Busana">
+        <div class="hud-coins-pill" title="Koin Eupharia — digunakan untuk membuka karakter baru">
           <span class="coin-icon">🪙</span>
           <span class="coin-val">${p.coins}</span>
         </div>
@@ -47,7 +47,7 @@ export function renderTopHud(options = {}) {
         <button class="hud-nav-btn ${activeRoute === 'world-map' ? 'active' : ''}" data-hud-action="map">🗺️ Peta Dunia</button>
         <button class="hud-nav-btn" data-hud-action="inventory">🎒 Tas</button>
         <button class="hud-nav-btn" data-hud-action="codex">📖 Kodeks</button>
-        <button class="hud-nav-btn" data-hud-action="profile">✨ Busana</button>
+        <button class="hud-nav-btn" data-hud-action="profile">✨ Karakter</button>
         <button class="hud-icon-btn" data-hud-action="sound" title="Suara">${soundOn ? '🔊' : '🔇'}</button>
         <button class="hud-icon-btn" data-hud-action="help" title="Cara Bermain">❓</button>
         <button class="hud-icon-btn" data-hud-action="settings" title="Pengaturan">⚙️</button>

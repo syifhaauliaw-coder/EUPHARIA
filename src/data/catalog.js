@@ -1,219 +1,199 @@
-// Katalog 10 Karakter Chibi Fantasi (5 Perempuan + 5 Laki-laki) & Kustomisasi Eupharia
+// Katalog 12 Karakter Chibi Fantasi Transparan Murni (6 Perempuan + 6 Laki-laki)
+// Sistem Gratis & Terkunci Koin Eupharia (50, 65, 70, 100 Koin) — Tanpa Kustomisasi Tambahan
 
 export const HERO_CLASSES = [
-  // === 5 KARAKTER PEREMPUAN ===
-  {
-    id: 'f_sorceress',
-    gender: 'feminine',
-    name: 'Sorceress — Elina',
-    shortName: 'Sorceress',
-    outfitLabel: 'Jubah Penyihir Klasik',
-    accent: '#9673C8',
-    fullImg: './assets/heroes/f_sorceress_full.png',
-    portImg: './assets/heroes/f_sorceress_port.jpg',
-    desc: 'Penyihir muda berambut lavender dengan jubah berbintang dan tongkat kristal Pharmacrystal.',
-    stats: { magic: 94, mana: 90, defense: 62, speed: 78 },
-  },
+  // === 6 KARAKTER PEREMPUAN ===
   {
     id: 'f_scholar',
     gender: 'feminine',
-    name: 'Scholar — Rini',
-    shortName: 'Scholar',
-    outfitLabel: 'Seragam Akademi Sihir',
-    accent: '#C18EBE',
-    fullImg: './assets/heroes/f_scholar_full.png',
-    portImg: './assets/heroes/f_scholar_port.jpg',
-    desc: 'Cendekia ceria berseragam akademi yang selalu membawa buku kodeks dan tongkat riset.',
-    stats: { magic: 84, mana: 95, defense: 68, speed: 82 },
+    name: 'Rini',
+    title: 'Cendekia Akademi',
+    fullName: 'Rini — Cendekia Akademi',
+    price: 0,
+    isFree: true,
+    accent: '#9673C8',
+    spriteImg: './assets/sprites/chibi_f_scholar.png',
+    desc: 'Cendekia muda penuh rasa ingin tahu yang selalu membawa buku kodeks herbal ke setiap penjuru akademi.',
+    stats: { magic: 82, mana: 90, defense: 70, speed: 80 },
   },
   {
-    id: 'f_summoner',
+    id: 'f_alchemist',
     gender: 'feminine',
-    name: 'Summoner — Lyra',
-    shortName: 'Summoner',
-    outfitLabel: 'Tunik Peri Alam',
-    accent: '#49A9A1',
-    fullImg: './assets/heroes/f_summoner_full.png',
-    portImg: './assets/heroes/f_summoner_port.jpg',
-    desc: 'Elf hutan penyembuh herbal dengan tongkat sulur zamrud dan peri kecil pendamping.',
-    stats: { magic: 86, mana: 88, defense: 74, speed: 80 },
+    name: 'Lyra',
+    title: 'Alkemis Herbal',
+    fullName: 'Lyra — Alkemis Herbal',
+    price: 0,
+    isFree: true,
+    accent: '#2E9E76',
+    spriteImg: './assets/sprites/chibi_f_alchemist.png',
+    desc: 'Peracik ramuan alam berhias dedaunan dengan labu eliksir bercahaya dan sabuk penuh botol ekstrak.',
+    stats: { magic: 85, mana: 86, defense: 74, speed: 82 },
   },
   {
-    id: 'f_priestess',
+    id: 'f_robe',
     gender: 'feminine',
-    name: 'Priestess — Clara',
-    shortName: 'Priestess',
-    outfitLabel: 'Gaun Pendeta Cahaya',
-    accent: '#D6B66C',
-    fullImg: './assets/heroes/f_priestess_full.png',
-    portImg: './assets/heroes/f_priestess_port.jpg',
-    desc: 'Penjaga cahaya penyembuhan bergaun putih-emas dengan tongkat surya yang menenangkan.',
-    stats: { magic: 82, mana: 92, defense: 86, speed: 70 },
+    name: 'Elina',
+    title: 'Penyihir Kristal',
+    fullName: 'Elina — Penyihir Kristal',
+    price: 50,
+    isFree: false,
+    accent: '#7A54B8',
+    spriteImg: './assets/sprites/chibi_f_robe.png',
+    desc: 'Penyihir muda berjubah ungu-emas dengan tongkat kristal Pharmacrystal yang memancarkan harmoni.',
+    stats: { magic: 94, mana: 92, defense: 68, speed: 80 },
   },
   {
-    id: 'f_warlock',
+    id: 'f_sakura',
     gender: 'feminine',
-    name: 'Warlock — Vesper',
-    shortName: 'Warlock',
-    outfitLabel: 'Jubah Gothic Gelap',
-    accent: '#8861A5',
-    fullImg: './assets/heroes/f_warlock_full.png',
-    portImg: './assets/heroes/f_warlock_port.jpg',
-    desc: 'Ahli ramuan arkana berambut perak dengan jubah gothic dan botol eliksir bercahaya.',
-    stats: { magic: 96, mana: 86, defense: 64, speed: 84 },
+    name: 'Sera',
+    title: 'Akademisi Safir',
+    fullName: 'Sera — Akademisi Safir',
+    price: 65,
+    isFree: false,
+    accent: '#4A8BC2',
+    spriteImg: './assets/sprites/chibi_f_sakura.png',
+    desc: 'Peneliti terkemuka berseragam biru safir akademi yang teliti mengurai setiap teka-teki terapeutika.',
+    stats: { magic: 88, mana: 95, defense: 76, speed: 84 },
+  },
+  {
+    id: 'f_royal',
+    gender: 'feminine',
+    name: 'Clara',
+    title: 'Apoteker Zamrud',
+    fullName: 'Clara — Apoteker Zamrud',
+    price: 70,
+    isFree: false,
+    accent: '#3B9E8C',
+    spriteImg: './assets/sprites/chibi_f_royal.png',
+    desc: 'Utusan kerajaan berjubah ungu-zamrud dan tongkat kristal zamrud pelindung keseimbangan obat.',
+    stats: { magic: 92, mana: 94, defense: 82, speed: 78 },
+  },
+  {
+    id: 'f_celestial',
+    gender: 'feminine',
+    name: 'Aurelia',
+    title: 'Apoteker Surya',
+    fullName: 'Aurelia — Apoteker Surya',
+    price: 100,
+    isFree: false,
+    accent: '#D6A44C',
+    spriteImg: './assets/sprites/chibi_f_celestial.png',
+    desc: 'Pewaris cahaya agung berjubah rubi-emas kerajaan dengan tongkat surya berkekuatan penyembuhan tertinggi.',
+    stats: { magic: 98, mana: 96, defense: 86, speed: 85 },
   },
 
-  // === 5 KARAKTER LAKI-LAKI ===
-  {
-    id: 'm_pyromancer',
-    gender: 'masculine',
-    name: 'Pyromancer',
-    shortName: 'Pyromancer',
-    outfitLabel: 'Jubah Api',
-    accent: '#D96B43',
-    fullImg: './assets/heroes/m_pyromancer_full.png',
-    portImg: './assets/heroes/m_pyromancer_port.jpg',
-    desc: 'Pengendali energi api destilasi dengan jubah merah-emas dan tongkat nyala abadi.',
-    stats: { magic: 95, mana: 82, defense: 66, speed: 85 },
-  },
-  {
-    id: 'm_chrono',
-    gender: 'masculine',
-    name: 'Chrono-Mage',
-    shortName: 'Chrono-Mage',
-    outfitLabel: 'Seragam Waktu',
-    accent: '#7298C9',
-    fullImg: './assets/heroes/m_chrono_full.png',
-    portImg: './assets/heroes/m_chrono_port.jpg',
-    desc: 'Penjaga ketepatan waktu dan stabilitas sediaan dengan jubah astral dan jam pasir emas.',
-    stats: { magic: 88, mana: 94, defense: 72, speed: 92 },
-  },
+  // === 6 KARAKTER LAKI-LAKI ===
   {
     id: 'm_alchemist',
     gender: 'masculine',
-    name: 'Alchemist',
-    shortName: 'Alchemist',
-    outfitLabel: 'Kostum Petualang',
+    name: 'Reno',
+    title: 'Alkemis Herbal',
+    fullName: 'Reno — Alkemis Herbal',
+    price: 0,
+    isFree: true,
     accent: '#2E9E76',
-    fullImg: './assets/heroes/m_alchemist_full.png',
-    portImg: './assets/heroes/m_alchemist_port.jpg',
-    desc: 'Peracik energik berkacamata kuningan dengan rompi petualang penuh botol ramuan.',
-    stats: { magic: 84, mana: 88, defense: 78, speed: 86 },
+    spriteImg: './assets/sprites/chibi_m_alchemist.png',
+    desc: 'Peracik energik bertunik zamrud yang sigap membawa labu ramuan segar dan kantong tanaman obat.',
+    stats: { magic: 84, mana: 86, defense: 76, speed: 86 },
   },
   {
-    id: 'm_warlock',
+    id: 'm_robe',
     gender: 'masculine',
-    name: 'Warlock',
-    shortName: 'Warlock',
-    outfitLabel: 'Jubah Kegelapan',
-    accent: '#9673C8',
-    fullImg: './assets/heroes/m_warlock_full.png',
-    portImg: './assets/heroes/m_warlock_port.jpg',
-    desc: 'Peneliti grimoire kuno berambut putih dengan mantel ungu-hitam berantai perak.',
-    stats: { magic: 94, mana: 90, defense: 68, speed: 76 },
+    name: 'Aldric',
+    title: 'Apprentice Kristal',
+    fullName: 'Aldric — Apprentice Kristal',
+    price: 0,
+    isFree: true,
+    accent: '#7A54B8',
+    spriteImg: './assets/sprites/chibi_m_robe.png',
+    desc: 'Murid akademi berjubah bintang ungu-emas yang memegang tongkat bola kristal Pharmacrystal.',
+    stats: { magic: 88, mana: 90, defense: 72, speed: 80 },
   },
   {
-    id: 'm_cleric',
+    id: 'm_scholar',
     gender: 'masculine',
-    name: 'Cleric',
-    shortName: 'Cleric',
-    outfitLabel: 'Jubah Cahaya',
-    accent: '#D6B66C',
-    fullImg: './assets/heroes/m_cleric_full.png',
-    portImg: './assets/heroes/m_cleric_port.jpg',
-    desc: 'Tabib cahaya berjubah putih-emas dengan tongkat suci pelindung keseimbangan dunia.',
-    stats: { magic: 82, mana: 92, defense: 88, speed: 74 },
+    name: 'Vesper',
+    title: 'Peracik Arkana',
+    fullName: 'Vesper — Peracik Arkana',
+    price: 50,
+    isFree: false,
+    accent: '#8861A5',
+    spriteImg: './assets/sprites/chibi_m_scholar.png',
+    desc: 'Ahli formulasi malam bertunik ungu arkana yang menguasai ekstraksi ramuan berkilau penuh presisi.',
+    stats: { magic: 92, mana: 90, defense: 74, speed: 84 },
+  },
+  {
+    id: 'm_pyro',
+    gender: 'masculine',
+    name: 'Ignis',
+    title: 'Ahli Destilasi',
+    fullName: 'Ignis — Ahli Destilasi',
+    price: 65,
+    isFree: false,
+    accent: '#C8553D',
+    spriteImg: './assets/sprites/chibi_m_pyro.png',
+    desc: 'Spesialis destilasi bertunik merah rubi yang meracik eliksir hangat berenergi tinggi di Alchemora.',
+    stats: { magic: 95, mana: 86, defense: 76, speed: 88 },
+  },
+  {
+    id: 'm_royal',
+    gender: 'masculine',
+    name: 'Kael',
+    title: 'Penjaga Safir',
+    fullName: 'Kael — Penjaga Safir',
+    price: 70,
+    isFree: false,
+    accent: '#4A7BC2',
+    spriteImg: './assets/sprites/chibi_m_royal.png',
+    desc: 'Ksatria apoteker berjubah bintang biru safir dengan ketepatan klinis dan daya tahan tinggi.',
+    stats: { magic: 90, mana: 94, defense: 86, speed: 82 },
+  },
+  {
+    id: 'm_celestial',
+    gender: 'masculine',
+    name: 'Orion',
+    title: 'Apoteker Agung',
+    fullName: 'Orion — Apoteker Agung',
+    price: 100,
+    isFree: false,
+    accent: '#39A7B5',
+    spriteImg: './assets/sprites/chibi_m_celestial.png',
+    desc: 'Penjaga bintang pirus-emas dari benteng tertinggi Eupharia yang menguasai harmoni lima kerajaan.',
+    stats: { magic: 98, mana: 96, defense: 88, speed: 86 },
   },
 ];
 
-export function findHeroById(heroId, fallbackGender = 'feminine') {
-  return (
-    HERO_CLASSES.find((h) => h.id === heroId) ||
-    HERO_CLASSES.find((h) => h.gender === fallbackGender) ||
-    HERO_CLASSES[0]
-  );
+// Peta migrasi ID lama agar progres tersimpan sebelumnya tetap aman
+const LEGACY_HERO_MAP = {
+  f_sorceress: 'f_scholar',
+  f_summoner: 'f_alchemist',
+  f_priestess: 'f_scholar',
+  f_warlock: 'f_alchemist',
+  m_pyromancer: 'm_alchemist',
+  m_chrono: 'm_robe',
+  m_warlock: 'm_robe',
+  m_cleric: 'm_alchemist',
+};
+
+export function resolveHeroId(heroId, fallbackGender = 'feminine') {
+  if (HERO_CLASSES.some((h) => h.id === heroId)) return heroId;
+  if (heroId && LEGACY_HERO_MAP[heroId]) return LEGACY_HERO_MAP[heroId];
+  return fallbackGender === 'masculine' ? 'm_alchemist' : 'f_scholar';
 }
 
-export const CUSTOMIZATION_CATEGORIES = [
-  { id: 'accessory', label: 'Aksesori', icon: '🎩' },
-  { id: 'expression', label: 'Ekspresi', icon: '☺' },
-  { id: 'hairColor', label: 'Aura Magis', icon: '✨' },
-  { id: 'outfit', label: 'Kostum Bonus', icon: '🧥' },
-];
+export function findHeroById(heroId, fallbackGender = 'feminine') {
+  const resolved = resolveHeroId(heroId, fallbackGender);
+  return HERO_CLASSES.find((h) => h.id === resolved) || HERO_CLASSES[0];
+}
 
-export const CATALOG_ITEMS = {
-  gender: [
-    { id: 'feminine', category: 'gender', label: 'Perempuan', price: 0, isFree: true },
-    { id: 'masculine', category: 'gender', label: 'Laki-laki', price: 0, isFree: true },
-  ],
-  skinTone: [
-    { id: 'light', category: 'skinTone', label: 'Alami', price: 0, isFree: true, color: '#FCE5D4', shadow: '#E8BEA2' },
-    { id: 'ivory', category: 'skinTone', label: 'Gading Hangat', price: 0, isFree: true, color: '#F3CFAF', shadow: '#D8A780' },
-    { id: 'medium', category: 'skinTone', label: 'Kuning Langsat', price: 0, isFree: true, color: '#DEAE84', shadow: '#BF885C' },
-    { id: 'tan', category: 'skinTone', label: 'Sawo Matang', price: 0, isFree: true, color: '#B97E52', shadow: '#945B35' },
-    { id: 'deep', category: 'skinTone', label: 'Cokelat Eksotis', price: 0, isFree: true, color: '#7D4E34', shadow: '#5B341F' },
-  ],
-  hairStyle: [
-    { id: 'long', category: 'hairStyle', label: 'Bawaan Karakter', price: 0, isFree: true },
-    { id: 'braided', category: 'hairStyle', label: 'Mahkota Kepang', price: 50, isFree: false },
-    { id: 'ponytail', category: 'hairStyle', label: 'Kuncir Tinggi Berpita', price: 60, isFree: false },
-  ],
-  hairColor: [
-    { id: 'brown', category: 'hairColor', label: 'Cahaya Emas', price: 0, isFree: true, color: '#D6B66C', highlight: '#F8DF9F' },
-    { id: 'black', category: 'hairColor', label: 'Aura Obsidian', price: 0, isFree: true, color: '#4C4266', highlight: '#7D6FA3' },
-    { id: 'blonde', category: 'hairColor', label: 'Sinar Surya', price: 0, isFree: true, color: '#E0B563', highlight: '#FFF2C2' },
-    { id: 'red', category: 'hairColor', label: 'Bara Api', price: 0, isFree: true, color: '#D86A5B', highlight: '#FFB49A' },
-    { id: 'silver', category: 'hairColor', label: 'Perak Arkana', price: 40, isFree: false, color: '#C6D1E4', highlight: '#F2F6FF' },
-    { id: 'emerald', category: 'hairColor', label: 'Zamrud Herbal', price: 40, isFree: false, color: '#2C8A6A', highlight: '#6AD0AB' },
-    { id: 'lavender', category: 'hairColor', label: 'Lavender Ramuan', price: 40, isFree: false, color: '#946FC7', highlight: '#DBC8F6' },
-  ],
-  expression: [
-    { id: 'smile', category: 'expression', label: 'Senyum Ceria', price: 0, isFree: true },
-    { id: 'curious', category: 'expression', label: 'Fokus Meneliti', price: 0, isFree: true },
-    { id: 'calm', category: 'expression', label: 'Tenang & Bijak', price: 0, isFree: true },
-    { id: 'wink', category: 'expression', label: 'Kedipan Jenaka', price: 30, isFree: false },
-    { id: 'determined', category: 'expression', label: 'Tekad Menyala', price: 30, isFree: false },
-  ],
-  outfit: [
-    { id: 'apprentice_robe', category: 'outfit', label: 'Busana Bawaan Kelas', price: 0, isFree: true, primary: '#593477', trim: '#D6B66C', accent: '#9673C8' },
-    { id: 'alchemist_tunic', category: 'outfit', label: 'Tunik Alkemis Eupharia', price: 0, isFree: true, primary: '#2F6863', trim: '#C87D55', accent: '#79BEB4' },
-    { id: 'scholar_vest', category: 'outfit', label: 'Rompi Cendekia Akademi', price: 0, isFree: true, primary: '#49285F', trim: '#F2E8D5', accent: '#C18EBE' },
-    { id: 'royal_coat', category: 'outfit', label: 'Mantel Apoteker Kerajaan', price: 100, isFree: false, primary: '#30265E', trim: '#D6B66C', accent: '#49A9A1' },
-  ],
-  accessory: [
-    { id: 'none', category: 'accessory', label: 'Bawaan Karakter', price: 0, isFree: true },
-    { id: 'beret', category: 'accessory', label: 'Baret Apprentice', price: 0, isFree: true },
-    { id: 'glasses', category: 'accessory', label: 'Kacamata Bulat', price: 0, isFree: true },
-    { id: 'wizard_hat', category: 'accessory', label: 'Topi Penyihir Agung', price: 80, isFree: false },
-    { id: 'monocle', category: 'accessory', label: 'Monokel Herbal', price: 75, isFree: false },
-    { id: 'mortar_pin', category: 'accessory', label: 'Pin Mortir Melayang', price: 120, isFree: false },
-  ],
-};
+export function getFreeHeroIds() {
+  return HERO_CLASSES.filter((h) => h.isFree).map((h) => h.id);
+}
 
 export const DEFAULT_APPEARANCE = {
   gender: 'feminine',
-  heroId: 'f_sorceress',
-  skinTone: 'light',
-  hairStyle: 'long',
-  hairColor: 'brown',
-  expression: 'smile',
-  outfit: 'apprentice_robe',
-  accessory: 'none',
+  heroId: 'f_scholar',
 };
-
-export function getFreeItemIds() {
-  const ids = [];
-  for (const list of Object.values(CATALOG_ITEMS)) {
-    for (const item of list) {
-      if (item.isFree) ids.push(`${item.category}:${item.id}`);
-    }
-  }
-  return ids;
-}
-
-export function findCatalogItem(category, id) {
-  return (CATALOG_ITEMS[category] || []).find((i) => i.id === id) || null;
-}
 
 export const CHARACTER_PORTRAITS = {
   pip: { name: 'Pip', role: 'Sahabat Pengetahuan', img: './assets/images/pip_portrait.jpg', accent: '#9673C8' },

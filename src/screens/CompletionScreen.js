@@ -57,7 +57,7 @@ export function renderCompletionScreen(container) {
           </div>
 
           <div class="completion-actions">
-            <button class="btn-gold" id="comp-wardrobe">✨ Buka Lemari Busana (${p?.coins || 0} Koin)</button>
+            <button class="btn-gold" id="comp-wardrobe">✨ Buka Koleksi Karakter (${p?.coins || 0} Koin)</button>
             <button class="btn-primary" id="comp-codex">📖 Baca Kodeks Farmasi</button>
             <button class="btn-secondary" id="comp-hub">🏰 Kembali ke Akademi</button>
           </div>

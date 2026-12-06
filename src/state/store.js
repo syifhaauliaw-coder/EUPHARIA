@@ -1,5 +1,5 @@
-// Store State Global & Penyimpanan Otomatis (Bahasa Indonesia, migrasi gender bersih)
-import { DEFAULT_APPEARANCE, findCatalogItem, getFreeItemIds } from '../data/catalog.js';
+// Store State Global & Penyimpanan Otomatis (Bahasa Indonesia, Koleksi Karakter Transparan & Pembelian Koin)
+import { DEFAULT_APPEARANCE, findHeroById, getFreeHeroIds, resolveHeroId } from '../data/catalog.js';
 import { getLevelMeta } from '../data/worlds.js';
 import { sound } from './sound.js';
 
@@ -16,9 +16,21 @@ function generatePlayerId() {
 
 function normalizeSave(save) {
   if (!save?.player) return save;
-  if (save.player.appearance?.gender !== 'feminine' && save.player.appearance?.gender !== 'masculine') {
-    save.player.appearance = { ...DEFAULT_APPEARANCE, ...(save.player.appearance || {}), gender: 'feminine' };
-  }
+  const freeIds = getFreeHeroIds();
+  const prevOwned = Array.isArray(save.player.ownedCharacters) ? save.player.ownedCharacters : [];
+  save.player.ownedCharacters = Array.from(new Set([...freeIds, ...prevOwned]));
+
+  const g = save.player.appearance?.gender === 'masculine' ? 'masculine' : 'feminine';
+  const resolvedId = resolveHeroId(save.player.appearance?.heroId, g);
+  const hero = findHeroById(resolvedId, g);
+  // Pastikan karakter aktif benar-benar dimiliki; jika hasil migrasi dari ID terkunci, fallback ke gratis
+  const finalHero = save.player.ownedCharacters.includes(hero.id)
+    ? hero
+    : findHeroById(g === 'masculine' ? 'm_alchemist' : 'f_scholar', g);
+  save.player.appearance = {
+    gender: finalHero.gender,
+    heroId: finalHero.id,
+  };
   return save;
 }
 
@@ -31,7 +43,7 @@ export function createFreshSave(isGuest = true, email = null) {
       isGuest,
       accountEmail: email,
       appearance: { ...DEFAULT_APPEARANCE },
-      ownedItems: getFreeItemIds(),
+      ownedCharacters: getFreeHeroIds(),
       coins: 0,
       xp: 0,
       level: 1,
@@ -249,16 +261,24 @@ class GameStore {
     this.navigate('landing');
   }
 
-  isItemOwned(category, itemId) {
-    const item = findCatalogItem(category, itemId);
-    if (!item) return false;
-    if (item.isFree) return true;
-    return Boolean(this.state?.player?.ownedItems?.includes(`${category}:${itemId}`));
+  isCharacterOwned(heroId) {
+    const hero = findHeroById(heroId);
+    if (!hero || hero.id !== heroId) return false;
+    if (hero.isFree) return true;
+    return Boolean(this.state?.player?.ownedCharacters?.includes(heroId));
   }
 
   confirmCharacter(appearance, name) {
     if (!this.state) this.state = createFreshSave(true, null);
-    this.state.player.appearance = { ...appearance };
+    const hero = findHeroById(appearance?.heroId, appearance?.gender || 'feminine');
+    if (!this.isCharacterOwned(hero.id)) {
+      showToast('Buka karakter ini terlebih dahulu menggunakan Koin Eupharia.', 'error');
+      return false;
+    }
+    this.state.player.appearance = {
+      gender: hero.gender,
+      heroId: hero.id,
+    };
     this.state.player.name = name.trim();
     this.state.player.characterCreated = true;
     this.save(false);
@@ -267,46 +287,60 @@ class GameStore {
     } else {
       this.navigate('hub');
     }
+    return true;
   }
 
-  selectHeroClass(heroId, gender) {
-    if (!this.state) return;
-    this.state.player.appearance.heroId = heroId;
-    this.state.player.appearance.gender = gender;
-    this.state.player.appearance.outfit = 'apprentice_robe';
-    this.save(true);
-    this._emit();
-  }
-
-  buyAndEquipItem(category, itemId) {
-    const item = findCatalogItem(category, itemId);
-    if (!item || !this.state) return { ok: false, error: 'Item tidak ditemukan.' };
-    const key = `${category}:${itemId}`;
-    if (this.isItemOwned(category, itemId)) {
-      this.state.player.appearance[category] = itemId;
-      this.save(true);
-      this._emit();
-      return { ok: true, equipped: true };
+  buyCharacter(heroId) {
+    if (!this.state) return { ok: false, error: 'Sesi permainan belum aktif.' };
+    const hero = findHeroById(heroId);
+    if (!hero || hero.id !== heroId) return { ok: false, error: 'Karakter tidak ditemukan.' };
+    if (this.isCharacterOwned(heroId)) {
+      return { ok: true, alreadyOwned: true, hero };
     }
-    if (this.state.player.coins < item.price) {
-      return { ok: false, error: `Koin belum cukup (butuh ${item.price} Koin Eupharia).` };
+    if (this.state.player.coins < hero.price) {
+      const kurang = hero.price - this.state.player.coins;
+      return {
+        ok: false,
+        error: `Koin belum cukup! Butuh ${hero.price} Koin Eupharia (kurang ${kurang} Koin lagi).`,
+      };
     }
-    this.state.player.coins -= item.price;
-    this.state.player.ownedItems.push(key);
-    this.state.player.appearance[category] = itemId;
+    this.state.player.coins -= hero.price;
+    if (!Array.isArray(this.state.player.ownedCharacters)) {
+      this.state.player.ownedCharacters = getFreeHeroIds();
+    }
+    this.state.player.ownedCharacters.push(heroId);
     sound.coin();
-    if (!this.state.progress.badges.some((b) => b.id === 'fashion_apprentice')) {
+    if (!this.state.progress.badges.some((b) => b.id === 'character_collector')) {
       this.state.progress.badges.push({
-        id: 'fashion_apprentice',
-        name: 'Kolektor Busana',
+        id: 'character_collector',
+        name: 'Kolektor Karakter',
         icon: '✨',
-        desc: 'Membuka item kustomisasi pertamamu menggunakan Koin Eupharia.',
+        desc: 'Membuka karakter petualang pertamamu menggunakan Koin Eupharia.',
       });
     }
     this.save(true);
     this._emit();
-    showToast(`Berhasil membuka & memakai ${item.label}! ✨`, 'success');
-    return { ok: true, purchased: true };
+    showToast(`Berhasil membuka karakter ${hero.fullName}! ✨`, 'success');
+    return { ok: true, purchased: true, hero };
+  }
+
+  selectOrBuyCharacter(heroId) {
+    if (!this.state) return { ok: false, error: 'Sesi permainan belum aktif.' };
+    const hero = findHeroById(heroId);
+    if (!hero || hero.id !== heroId) return { ok: false, error: 'Karakter tidak ditemukan.' };
+
+    if (!this.isCharacterOwned(heroId)) {
+      const res = this.buyCharacter(heroId);
+      if (!res.ok) return res;
+    }
+
+    this.state.player.appearance = {
+      gender: hero.gender,
+      heroId: hero.id,
+    };
+    this.save(true);
+    this._emit();
+    return { ok: true, equipped: true, hero };
   }
 
   markIntroSeen() {

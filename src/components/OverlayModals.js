@@ -1,12 +1,12 @@
-// Modal Global: Tas/Inventaris, Kodeks, Pencapaian, Profil & Lemari Busana (dengan Thumbnail Visual!), Papan Misi, Tautkan Akun, Pengaturan, Cara Bermain Singkat
-import { CATALOG_ITEMS, CUSTOMIZATION_CATEGORIES, HERO_CLASSES } from '../data/catalog.js';
+// Modal Global: Tas/Inventaris, Kodeks, Pencapaian, Profil & Koleksi Karakter (Beli & Ganti Karakter Transparan), Papan Misi, Tautkan Akun, Pengaturan, Cara Bermain
+import { HERO_CLASSES, findHeroById } from '../data/catalog.js';
 import { EDUCATIONAL_DISCLAIMER, LEVELS_META } from '../data/worlds.js';
 import { store, showToast, xpRequiredForLevel } from '../state/store.js';
 import { sound } from '../state/sound.js';
-import { renderAvatarSVG, renderOptionThumbnailSVG } from './AvatarRenderer.js';
+import { renderAvatarSVG } from './AvatarRenderer.js';
 
 let activeModalType = null;
-let wardrobeTab = 'hero';
+let rosterGenderTab = 'feminine';
 let selectedInventoryId = null;
 
 export function closeModal() {
@@ -40,9 +40,9 @@ export function renderActiveModal() {
     title = '🏆 Pencapaian & Lencana';
     bodyHtml = buildAchievementsHtml();
   } else if (activeModalType === 'profile') {
-    title = '👑 Profil & Lemari Busana';
+    title = '👑 Profil & Koleksi Karakter';
     wide = true;
-    bodyHtml = buildProfileWardrobeHtml();
+    bodyHtml = buildProfileRosterHtml();
   } else if (activeModalType === 'quest-board') {
     title = '📜 Papan Misi Kerajaan';
     bodyHtml = buildQuestBoardHtml();
@@ -110,7 +110,7 @@ function buildInventoryHtml() {
       icon: '🪙',
       rarity: 'common',
       category: 'Mata Uang',
-      desc: 'Digunakan di Lemari Busana untuk membuka gaya rambut, warna fantasi, busana, dan aksesori.',
+      desc: 'Digunakan di Koleksi Karakter untuk membuka karakter petualang baru yang terkunci.',
     },
     {
       id: 'apprentice_notebook',
@@ -142,7 +142,7 @@ function buildInventoryHtml() {
           <button class="inv-tab-btn active">🎒 Tas</button>
           <button class="inv-tab-btn" data-switch-modal="codex">📖 Kodeks (${s.progress.codex.length})</button>
           <button class="inv-tab-btn" data-switch-modal="achievements">🏆 Pencapaian (${s.progress.badges.length})</button>
-          <button class="inv-tab-btn" data-switch-modal="profile">👑 Profil & Busana</button>
+          <button class="inv-tab-btn" data-switch-modal="profile">👑 Profil & Karakter</button>
         </div>
       </div>
 
@@ -209,7 +209,7 @@ function buildAchievementsHtml() {
   const allPossible = [
     { id: 'healer_initiate', name: 'Perintis Terapeutika', icon: '🌿', desc: 'Menyelesaikan Level 1: Teka-Teki Pasien Mira di Apothecaria.' },
     { id: 'formula_restorer', name: 'Pemulih Formula', icon: '⚗️', desc: 'Menyelesaikan Level 2: Formula yang Hilang di Alchemora.' },
-    { id: 'fashion_apprentice', name: 'Kolektor Busana', icon: '✨', desc: 'Membuka item kustomisasi pertamamu menggunakan Koin Eupharia.' },
+    { id: 'character_collector', name: 'Kolektor Karakter', icon: '✨', desc: 'Membuka karakter petualang pertamamu menggunakan Koin Eupharia.' },
   ];
 
   return `
@@ -233,11 +233,12 @@ function buildAchievementsHtml() {
   `;
 }
 
-function buildProfileWardrobeHtml() {
+function buildProfileRosterHtml() {
   const s = store.state;
   if (!s) return '<p>Buat karaktermu terlebih dahulu.</p>';
   const p = s.player;
-  const items = CATALOG_ITEMS[wardrobeTab] || [];
+  const activeHero = findHeroById(p.appearance?.heroId, p.appearance?.gender || 'feminine');
+  const filteredHeroes = HERO_CLASSES.filter((h) => h.gender === rosterGenderTab);
 
   return `
     <div class="wardrobe-layout">
@@ -245,6 +246,7 @@ function buildProfileWardrobeHtml() {
         <div class="wardrobe-preview">${renderAvatarSVG(p.appearance, 'full')}</div>
         <div class="wardrobe-identity">
           <h4>${p.name}</h4>
+          <div class="wardrobe-hero-sub">✦ ${activeHero.fullName}</div>
           <div class="player-id-badge">ID Pemain: <strong>${p.id}</strong></div>
           <div class="wardrobe-coins">🪙 Saldo: <strong>${p.coins} Koin</strong></div>
           ${
@@ -257,49 +259,41 @@ function buildProfileWardrobeHtml() {
 
       <div class="wardrobe-right">
         <div class="cat-tabs">
-          <button class="cat-tab ${wardrobeTab === 'hero' ? 'active' : ''}" data-wardrobe-tab="hero">⭐ 10 Karakter</button>
-          ${CUSTOMIZATION_CATEGORIES.map(
-            (c) =>
-              `<button class="cat-tab ${c.id === wardrobeTab ? 'active' : ''}" data-wardrobe-tab="${c.id}">${c.icon} ${c.label}</button>`
-          ).join('')}
+          <button class="cat-tab ${rosterGenderTab === 'feminine' ? 'active' : ''}" data-roster-gender="feminine">
+            ♀ Perempuan (6)
+          </button>
+          <button class="cat-tab ${rosterGenderTab === 'masculine' ? 'active' : ''}" data-roster-gender="masculine">
+            ♂ Laki-laki (6)
+          </button>
         </div>
 
-        <div class="wardrobe-items-grid">
-          ${
-            wardrobeTab === 'hero'
-              ? HERO_CLASSES.map((h) => {
-                  const active = (p.appearance.heroId || 'f_sorceress') === h.id && (p.appearance.outfit || 'apprentice_robe') === 'apprentice_robe';
-                  return `
-                    <button class="wardrobe-item ${active ? 'is-equipped' : ''}" data-wardrobe-hero="${h.id}|${h.gender}">
-                      <div class="option-thumb-wrap"><img src="${h.portImg}" alt="${h.name}" class="opt-port-thumb" /></div>
-                      <span class="item-label">${h.name}</span>
-                      <span class="item-tag ${active ? 'tag-equipped' : 'tag-owned'}">${active ? 'Dipakai' : h.gender === 'feminine' ? '♀ Perempuan' : '♂ Laki-laki'}</span>
-                    </button>
-                  `;
-                }).join('')
-              : items
-                  .map((item) => {
-                    const owned = store.isItemOwned(item.category, item.id);
-                    const equipped = p.appearance[item.category] === item.id;
-                    const canAfford = p.coins >= item.price;
-                    return `
-                      <button class="wardrobe-item ${equipped ? 'is-equipped' : ''} ${!owned ? 'is-locked' : ''}"
-                              data-wardrobe-buy="${item.category}|${item.id}">
-                        <div class="option-thumb-wrap">${renderOptionThumbnailSVG(item.category, item.id, p.appearance)}</div>
-                        <span class="item-label">${item.label}</span>
-                        ${
-                          equipped
-                            ? `<span class="item-tag tag-equipped">Dipakai</span>`
-                            : owned
-                            ? `<span class="item-tag tag-owned">Dimiliki</span>`
-                            : `<span class="item-tag ${canAfford ? 'tag-buyable' : 'tag-locked'}">🔒 ${item.price} 🪙</span>`
-                        }
-                      </button>
-                    `;
-                  })
-                  .join('')
-          }
+        <div class="wardrobe-items-grid roster-modal-grid">
+          ${filteredHeroes
+            .map((h) => {
+              const owned = store.isCharacterOwned(h.id);
+              const equipped = activeHero.id === h.id;
+              const canAfford = p.coins >= h.price;
+              const statusHtml = equipped
+                ? `<span class="item-tag tag-equipped">✦ Dipakai</span>`
+                : owned
+                ? `<span class="item-tag tag-owned">${h.isFree ? 'Gratis' : '✓ Dimiliki'}</span>`
+                : `<span class="item-tag ${canAfford ? 'tag-buyable' : 'tag-locked'}">${canAfford ? `🪙 Beli · ${h.price}` : `🔒 ${h.price} 🪙`}</span>`;
+              return `
+                <button class="wardrobe-item roster-modal-card ${equipped ? 'is-equipped' : ''} ${!owned ? 'is-locked' : ''}"
+                        data-roster-pick="${h.id}"
+                        title="${h.fullName}${!owned ? ` — ${h.price} Koin Eupharia` : ' — Klik untuk memakai'}">
+                  <div class="roster-modal-art">
+                    <img src="${h.spriteImg}" alt="${h.fullName}" draggable="false" />
+                  </div>
+                  <span class="item-label">${h.name}</span>
+                  <span class="item-sublabel">${h.title}</span>
+                  ${statusHtml}
+                </button>
+              `;
+            })
+            .join('')}
         </div>
+        <p class="wardrobe-tip">💡 Selesaikan misi di kerajaan untuk mengumpulkan Koin Eupharia dan membuka karakter baru!</p>
       </div>
     </div>
   `;
@@ -414,23 +408,23 @@ function buildHelpHtml() {
     <div class="help-simple-grid">
       <div class="help-step-card">
         <span class="help-num">1</span>
-        <strong>Rancang Karakter</strong>
-        <p>Pilih tampilan dan nama Apprentice milikmu.</p>
+        <strong>Pilih Karakter</strong>
+        <p>Pilih pahlawan farmasi pilihanmu dan tentukan nama Apprentice.</p>
       </div>
       <div class="help-step-card">
         <span class="help-num">2</span>
         <strong>Jelajahi Kerajaan</strong>
-        <p>Gerakkan karakter dengan klik, WASD, atau D-Pad untuk memeriksa ruangan dan bicara dengan tokoh.</p>
+        <p>Gerakkan karakter dengan klik, WASD, panah, atau D-Pad untuk berjalan di ruangan dan bicara dengan tokoh.</p>
       </div>
       <div class="help-step-card">
         <span class="help-num">3</span>
         <strong>Telaah & Jawab Kasus</strong>
-        <p>Kumpulkan berkas, pahami pertanyaan terlebih dahulu, lalu pilih jawaban terbaik. Salah menjawab berarti mengulang kasus dari awal.</p>
+        <p>Kumpulkan berkas, pahami masalah klinis dan formulasi, lalu susun keputusan terbaik.</p>
       </div>
       <div class="help-step-card">
         <span class="help-num">4</span>
         <strong>Pulihkan Pharmacrystal</strong>
-        <p>Raih XP, Koin Eupharia untuk Lemari Busana, dan lengkapi Kodeks Farmasi.</p>
+        <p>Raih XP, kumpulkan Koin Eupharia untuk membuka karakter baru, dan lengkapi Kodeks Farmasi.</p>
       </div>
     </div>
     <div class="disclaimer-strip">
@@ -455,27 +449,18 @@ function bindModalBodyEvents(root) {
     });
   });
 
-  root.querySelectorAll('[data-wardrobe-tab]').forEach((btn) => {
+  root.querySelectorAll('[data-roster-gender]').forEach((btn) => {
     btn.addEventListener('click', () => {
       sound.click();
-      wardrobeTab = btn.getAttribute('data-wardrobe-tab');
+      rosterGenderTab = btn.getAttribute('data-roster-gender');
       renderActiveModal();
     });
   });
 
-  root.querySelectorAll('[data-wardrobe-hero]').forEach((btn) => {
+  root.querySelectorAll('[data-roster-pick]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const [hid, gen] = btn.getAttribute('data-wardrobe-hero').split('|');
-      sound.sparkle();
-      store.selectHeroClass(hid, gen);
-      renderActiveModal();
-    });
-  });
-
-  root.querySelectorAll('[data-wardrobe-buy]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const [cat, id] = btn.getAttribute('data-wardrobe-buy').split('|');
-      const res = store.buyAndEquipItem(cat, id);
+      const hid = btn.getAttribute('data-roster-pick');
+      const res = store.selectOrBuyCharacter(hid);
       if (!res.ok) {
         sound.error();
         showToast(res.error, 'error');

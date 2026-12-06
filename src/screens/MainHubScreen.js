@@ -77,13 +77,13 @@ export function renderMainHubScreen(container) {
       },
       {
         id: 'wardrobe_room',
-        label: 'Ruang Busana',
+        label: 'Balai Karakter',
         icon: '👑',
         kind: 'object',
         x: 28,
         y: 78,
-        active: (s?.player?.coins || 0) >= 30,
-        actionLabel: 'Buka Lemari Busana',
+        active: (s?.player?.coins || 0) >= 50,
+        actionLabel: 'Buka Koleksi Karakter',
         onInteract: () => openModal('profile'),
       },
       {

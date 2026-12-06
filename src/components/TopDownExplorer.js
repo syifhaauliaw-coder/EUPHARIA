@@ -1,6 +1,6 @@
-// Mesin Eksplorasi Ruangan & Dunia Fantasi Penuh (Bagian A, B, C, G, H)
-// Karakter Full-Body Animasi (idle bernapas/berkedip & berjalan), Pip mengikuti, Tokoh & Objek interaktif langsung di ruangan,
-// Pintu dengan transisi halus, partikel atmosfer (kelopak bunga / percikan alkimia), & efek pemulihan dunia!
+// Mesin Eksplorasi Ruangan & Dunia Fantasi Penuh dengan Animasi Berjalan Prosedural Natural
+// Gerakan halus berbasis delta-time & inersia, ayunan langkah squash-and-stretch, arah hadap sesuai navigasi,
+// bayangan tanah dinamis, jejak kilau langkah kaki, cincin target klik, dan Pip pendamping yang mengikuti!
 import { CHARACTER_PORTRAITS } from '../data/catalog.js';
 import { store } from '../state/store.js';
 import { sound } from '../state/sound.js';
@@ -22,7 +22,12 @@ export function mountTopDownExplorer(container, config) {
 
   let px = startPos.x;
   let py = startPos.y;
+  let vx = 0;
+  let vy = 0;
   let facingLeft = false;
+  let walkPhase = 0;
+  let prevSinSign = 0;
+  let idleTime = 0;
   let pipX = Math.max(8, startPos.x - 9);
   let pipY = Math.min(88, startPos.y - 3);
   let targetPos = null;
@@ -30,6 +35,7 @@ export function mountTopDownExplorer(container, config) {
   let heldDir = null;
   let nearbyHotspot = null;
   let rafId = null;
+  let lastFrameTime = performance.now();
 
   const particleClass =
     theme === 'alchemora' || theme === 'lab' ? 'particles-arcane' : 'particles-petals';
@@ -46,6 +52,7 @@ export function mountTopDownExplorer(container, config) {
           <span></span><span></span><span></span><span></span><span></span>
         </div>
 
+        <div class="walk-fx-layer" id="walk-fx-layer" aria-hidden="true"></div>
         <div class="door-transition-veil" id="door-veil"></div>
 
         <div class="floating-world-header">
@@ -127,7 +134,7 @@ export function mountTopDownExplorer(container, config) {
           </div>
 
           <div class="exp-interact-slot" id="exp-interact-slot">
-            <span class="exp-move-tip">Klik ruang untuk berjalan · Klik objek / pintu bercahaya untuk berinteraksi</span>
+            <span class="exp-move-tip">Klik lantai untuk berjalan · Gunakan WASD / Panah / D-Pad</span>
           </div>
 
           ${extraBottomHtml ? `<div class="exp-extra-slot">${extraBottomHtml}</div>` : ''}
@@ -138,11 +145,35 @@ export function mountTopDownExplorer(container, config) {
 
   const playerEl = container.querySelector('#exp-player');
   const spriteWrapEl = container.querySelector('#actor-sprite-wrap');
+  const spriteImgEl = spriteWrapEl?.querySelector('.chibi-sprite-img');
+  const shadowEl = spriteWrapEl?.querySelector('.chibi-ground-shadow');
   const pipEl = container.querySelector('#exp-pip');
   const mmPlayerEl = container.querySelector('#mm-player');
   const interactSlot = container.querySelector('#exp-interact-slot');
   const viewportEl = container.querySelector('#exp-viewport');
   const doorVeilEl = container.querySelector('#door-veil');
+  const walkFxLayer = container.querySelector('#walk-fx-layer');
+
+  function spawnFootstepDust(xPct, yPct) {
+    if (!walkFxLayer) return;
+    const dust = document.createElement('span');
+    dust.className = 'walk-dust-puff';
+    const jitterX = (Math.random() - 0.5) * 1.4;
+    dust.style.left = `${xPct + jitterX}%`;
+    dust.style.top = `${yPct + 2.2}%`;
+    walkFxLayer.appendChild(dust);
+    setTimeout(() => dust.remove(), 480);
+  }
+
+  function spawnClickRing(xPct, yPct) {
+    if (!walkFxLayer) return;
+    const ring = document.createElement('span');
+    ring.className = 'walk-target-ring';
+    ring.style.left = `${xPct}%`;
+    ring.style.top = `${yPct}%`;
+    walkFxLayer.appendChild(ring);
+    setTimeout(() => ring.remove(), 650);
+  }
 
   function triggerInteract(hs) {
     if (!hs) return;
@@ -170,7 +201,9 @@ export function mountTopDownExplorer(container, config) {
         triggerInteract(hs);
       } else {
         sound.click();
-        targetPos = { x: hs.x, y: Math.min(86, Math.max(42, hs.y + 7)), autoInteract: hs };
+        const destY = Math.min(86, Math.max(40, hs.y + 7));
+        targetPos = { x: hs.x, y: destY, autoInteract: hs };
+        spawnClickRing(hs.x, destY);
       }
     });
   });
@@ -186,8 +219,10 @@ export function mountTopDownExplorer(container, config) {
     const x = Math.max(7, Math.min(93, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(36, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
     targetPos = { x, y, autoInteract: null };
+    spawnClickRing(x, y);
   });
 
+  const dpadUpHandlers = [];
   container.querySelectorAll('[data-dir]').forEach((btn) => {
     const dir = btn.getAttribute('data-dir');
     const start = (e) => {
@@ -195,14 +230,17 @@ export function mountTopDownExplorer(container, config) {
       e.stopPropagation();
       heldDir = dir;
       targetPos = null;
+      btn.classList.add('is-pressed');
     };
     const stop = () => {
       if (heldDir === dir) heldDir = null;
+      btn.classList.remove('is-pressed');
     };
     btn.addEventListener('mousedown', start);
     btn.addEventListener('touchstart', start, { passive: false });
     window.addEventListener('mouseup', stop);
     window.addEventListener('touchend', stop);
+    dpadUpHandlers.push(stop);
   });
 
   function onKeyDown(e) {
@@ -227,55 +265,126 @@ export function mountTopDownExplorer(container, config) {
 
   let lastRenderedNearbyId = null;
 
-  function tick() {
-    const speed = 0.62;
-    let dx = 0;
-    let dy = 0;
+  function tick(now) {
+    const dt = Math.min(0.05, Math.max(0.008, (now - lastFrameTime) / 1000));
+    lastFrameTime = now;
 
-    if (activeKeys.has('w') || activeKeys.has('arrowup') || heldDir === 'up') dy -= speed;
-    if (activeKeys.has('s') || activeKeys.has('arrowdown') || heldDir === 'down') dy += speed;
-    if (activeKeys.has('a') || activeKeys.has('arrowleft') || heldDir === 'left') dx -= speed;
-    if (activeKeys.has('d') || activeKeys.has('arrowright') || heldDir === 'right') dx += speed;
+    // Target velocity (% per detik)
+    const maxSpeedX = 32;
+    const maxSpeedY = 26;
+    let inputX = 0;
+    let inputY = 0;
 
-    if (dx === 0 && dy === 0 && targetPos) {
+    if (activeKeys.has('w') || activeKeys.has('arrowup') || heldDir === 'up') inputY -= 1;
+    if (activeKeys.has('s') || activeKeys.has('arrowdown') || heldDir === 'down') inputY += 1;
+    if (activeKeys.has('a') || activeKeys.has('arrowleft') || heldDir === 'left') inputX -= 1;
+    if (activeKeys.has('d') || activeKeys.has('arrowright') || heldDir === 'right') inputX += 1;
+
+    let tvx = 0;
+    let tvy = 0;
+
+    if (inputX !== 0 || inputY !== 0) {
+      const mag = Math.hypot(inputX, inputY) || 1;
+      tvx = (inputX / mag) * maxSpeedX;
+      tvy = (inputY / mag) * maxSpeedY;
+    } else if (targetPos) {
       const tx = targetPos.x - px;
       const ty = targetPos.y - py;
       const dist = Math.hypot(tx, ty);
-      if (dist < 1.3) {
+      if (dist < 1.35) {
         const autoHs = targetPos.autoInteract;
         targetPos = null;
         if (autoHs) triggerInteract(autoHs);
       } else {
-        dx = (tx / dist) * (speed * 1.2);
-        dy = (ty / dist) * (speed * 1.2);
+        const slowFactor = Math.min(1, dist / 6);
+        const speedBoost = 1.12 * Math.max(0.45, slowFactor);
+        tvx = (tx / dist) * maxSpeedX * speedBoost;
+        tvy = (ty / dist) * maxSpeedY * speedBoost;
       }
     }
 
-    if (dx < -0.05) facingLeft = true;
-    else if (dx > 0.05) facingLeft = false;
+    // Inersia halus (akselerasi responsif & deselerasi lembut)
+    const smoothRate = 1 - Math.exp(-14 * dt);
+    vx += (tvx - vx) * smoothRate;
+    vy += (tvy - vy) * smoothRate;
 
-    px = Math.max(7, Math.min(93, px + dx));
-    py = Math.max(36, Math.min(88, py + dy));
+    const speed = Math.hypot(vx, vy);
+    const walking = speed > 1.8;
 
-    const desiredPipX = facingLeft ? Math.min(94, px + 8) : Math.max(6, px - 8);
-    const desiredPipY = Math.max(26, py - 4);
-    pipX += (desiredPipX - pipX) * 0.075;
-    pipY += (desiredPipY - pipY) * 0.075;
+    // Arah hadap sesuai navigasi
+    if (vx < -1.2) facingLeft = true;
+    else if (vx > 1.2) facingLeft = false;
 
-    const walking = Math.abs(dx) + Math.abs(dy) > 0.04;
+    px = Math.max(7, Math.min(93, px + vx * dt));
+    py = Math.max(36, Math.min(88, py + vy * dt));
+
+    // Pip pendamping mengikuti lembut di belakang bahu pemain
+    const desiredPipX = facingLeft ? Math.min(94, px + 8.5) : Math.max(6, px - 8.5);
+    const desiredPipY = Math.max(26, py - 4.5);
+    const pipLerp = 1 - Math.exp(-5.2 * dt);
+    pipX += (desiredPipX - pipX) * pipLerp;
+    pipY += (desiredPipY - pipY) * pipLerp;
+
+    // Animasi siklus berjalan prosedural (bob langkah, ayunan tubuh, squash & stretch, bayangan tanah, debu kaki)
+    if (walking) {
+      const speedNorm = Math.min(1.25, speed / maxSpeedX);
+      walkPhase += dt * (11.5 * Math.max(0.65, speedNorm));
+
+      const sinVal = Math.sin(walkPhase);
+      const stepHeight = Math.abs(sinVal); // 0 saat mendarat, 1 saat melangkah di puncak
+      const bobY = -stepHeight * 9.5 * Math.min(1.1, speedNorm + 0.2);
+
+      // Deteksi pijakan kaki (saat sinVal melewati 0) -> lahirkan partikel debu langkah kaki
+      const curSign = sinVal >= 0 ? 1 : -1;
+      if (prevSinSign !== 0 && curSign !== prevSinSign) {
+        spawnFootstepDust(px, py);
+      }
+      prevSinSign = curSign;
+
+      // Condong maju mengikuti arah hadap + ayunan langkah kiri-kanan
+      const forwardLean = (vx / maxSpeedX) * 4.5;
+      const swayDeg = sinVal * 6.0 * Math.min(1.1, speedNorm + 0.15) + forwardLean;
+      const scaleY = 0.96 + stepHeight * 0.085;
+      const scaleX = 1.04 - stepHeight * 0.06;
+
+      if (spriteImgEl) {
+        spriteImgEl.style.transform = `translate3d(0, ${bobY.toFixed(2)}px, 0) rotate(${swayDeg.toFixed(2)}deg) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`;
+      }
+      if (shadowEl) {
+        const sScale = 1.06 - stepHeight * 0.26;
+        const sAlpha = 0.62 - stepHeight * 0.18;
+        shadowEl.style.transform = `translateX(-50%) scale(${sScale.toFixed(3)})`;
+        shadowEl.style.opacity = sAlpha.toFixed(2);
+      }
+    } else {
+      idleTime += dt;
+      prevSinSign = 0;
+      const breathe = (Math.sin(idleTime * 2.4) + 1) * 0.5;
+      const idleBob = -breathe * 2.4;
+      const idleScaleY = 1 + breathe * 0.018;
+      if (spriteImgEl) {
+        spriteImgEl.style.transform = `translate3d(0, ${idleBob.toFixed(2)}px, 0) rotate(0deg) scale(1, ${idleScaleY.toFixed(3)})`;
+      }
+      if (shadowEl) {
+        shadowEl.style.transform = 'translateX(-50%) scale(1)';
+        shadowEl.style.opacity = '0.56';
+      }
+    }
+
     if (playerEl) {
       playerEl.style.left = `${px}%`;
       playerEl.style.top = `${py}%`;
-      const depthScale = 0.84 + ((py - 36) / 52) * 0.28;
+      const depthScale = 0.82 + ((py - 36) / 52) * 0.3;
       playerEl.style.setProperty('--depth-scale', depthScale.toFixed(3));
+      playerEl.style.zIndex = String(Math.round(6 + py * 0.1));
       playerEl.classList.toggle('is-walking', walking);
     }
     if (spriteWrapEl) {
       spriteWrapEl.classList.toggle('is-facing-left', facingLeft);
-      const svgEl = spriteWrapEl.querySelector('.avatar-svg');
-      if (svgEl) {
-        svgEl.classList.toggle('char-state-walking', walking);
-        svgEl.classList.toggle('char-state-idle', !walking);
+      const rigEl = spriteWrapEl.querySelector('.avatar-svg');
+      if (rigEl) {
+        rigEl.classList.toggle('char-state-walking', walking);
+        rigEl.classList.toggle('char-state-idle', !walking);
       }
     }
     if (pipEl) {
@@ -312,7 +421,7 @@ export function mountTopDownExplorer(container, config) {
           triggerInteract(nearbyHotspot);
         });
       } else {
-        interactSlot.innerHTML = `<span class="exp-move-tip">Dekati objek bercahaya atau klik langsung untuk berinteraksi</span>`;
+        interactSlot.innerHTML = `<span class="exp-move-tip">Klik lantai untuk berjalan · Dekati atau klik objek bercahaya</span>`;
       }
     }
 
@@ -325,5 +434,9 @@ export function mountTopDownExplorer(container, config) {
     cancelAnimationFrame(rafId);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
+    dpadUpHandlers.forEach((fn) => {
+      window.removeEventListener('mouseup', fn);
+      window.removeEventListener('touchend', fn);
+    });
   };
 }

@@ -5448,10 +5448,10 @@ button:disabled {
 
 
 /* =====================================================================
-   CHIBI ANIME CHARACTER ENGINE + SANCTUARY UI + 60FPS CINEMA FILM STYLES
+   CHIBI ANIME TRANSPARENT CHARACTER ENGINE + SANCTUARY ROSTER + WALK FX
    ===================================================================== */
 
-/* ---------- Chibi Sprite Rig (Consistent Across All Screens) ---------- */
+/* ---------- Chibi Sprite Rig (100% Transparan & Konsisten di Seluruh Game) ---------- */
 .chibi-rig {
   position: relative;
   display: inline-flex;
@@ -5460,16 +5460,7 @@ button:disabled {
   width: 100%;
   height: 100%;
   overflow: visible;
-}
-
-.chibi-aura-glow {
-  position: absolute;
-  inset: 14%;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--chibi-aura, #D6B66C) 0%, transparent 72%);
-  opacity: 0.32;
-  filter: blur(12px);
-  pointer-events: none;
+  background: transparent;
 }
 
 .chibi-sprite-img {
@@ -5477,154 +5468,132 @@ button:disabled {
   z-index: 2;
   max-width: 100%;
   max-height: 100%;
+  width: auto;
+  height: 100%;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 10px 18px rgba(24, 12, 38, 0.45));
-  transition: filter 0.25s ease;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 10px 18px rgba(18, 9, 32, 0.48));
+  will-change: transform;
 }
 
-/* Portrait crop: focuses warmly on the adorable chibi head & shoulders */
+/* Bayangan pijakan tanah dinamis saat karakter berdiri / berjalan di dalam map */
+.chibi-ground-shadow {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64%;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 8, 30, 0.72) 0%, rgba(16, 8, 30, 0.25) 58%, transparent 80%);
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Portrait crop: membingkai wajah & bahu chibi transparan di HUD, Dialog, dan Tas */
 .chibi-rig.mode-portrait {
   overflow: hidden;
   align-items: flex-start;
+  justify-content: center;
 }
 
 .chibi-rig.mode-portrait .chibi-sprite-img {
-  width: 138%;
+  width: 155%;
+  height: auto;
   max-width: none;
   max-height: none;
-  height: auto;
-  margin-top: -2%;
+  margin-top: 2%;
+  filter: drop-shadow(0 3px 6px rgba(18, 9, 32, 0.32));
 }
 
-/* Outfit thumbnail crop: focuses on torso & ornate robe/tunic */
-.chibi-rig.mode-outfit-thumb {
-  overflow: hidden;
-  align-items: flex-start;
-}
-
-.chibi-rig.mode-outfit-thumb .chibi-sprite-img {
-  width: 148%;
-  max-width: none;
-  max-height: none;
-  height: auto;
-  margin-top: -54%;
-}
-
-/* Full & Sprite Idle Breathing + Walking Stride Bounce */
-.chibi-rig.mode-full.char-state-idle .chibi-sprite-img,
-.chibi-rig.mode-sprite.char-state-idle .chibi-sprite-img {
-  animation: chibiIdleFloat 3s ease-in-out infinite;
-  transform-origin: center bottom;
-}
-
-.chibi-rig.mode-sprite.char-state-walking .chibi-sprite-img {
-  animation: chibiWalkHop 0.34s ease-in-out infinite;
+/* Mode Full (Pedestal & Profil): napas lembut alami */
+.chibi-rig.mode-full.char-state-idle .chibi-sprite-img {
+  animation: chibiIdleFloat 3.1s ease-in-out infinite;
   transform-origin: center bottom;
 }
 
 @keyframes chibiIdleFloat {
   0%, 100% { transform: translateY(0) scaleY(1); }
-  50% { transform: translateY(-4px) scaleY(1.015); }
+  50% { transform: translateY(-5px) scaleY(1.016); }
 }
 
-@keyframes chibiWalkHop {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-7px) rotate(3deg); }
+/* Mode Sprite di Map: digerakkan secara prosedural per-frame oleh TopDownExplorer.js */
+.chibi-rig.mode-sprite .chibi-sprite-img {
+  animation: none;
 }
 
-/* Floating Chibi Accessories & Expression Emote Bubble */
-.chibi-acc {
+/* ---------- Efek Langkah Kaki & Cincin Tujuan Berjalan di Map ---------- */
+.walk-fx-layer {
   position: absolute;
-  z-index: 4;
-  pointer-events: none;
-  filter: drop-shadow(0 4px 10px rgba(24, 12, 38, 0.55));
-}
-
-.chibi-acc.acc-hat {
-  width: 58%;
-  top: -11%;
-  left: 21%;
-  animation: chibiIdleFloat 3s ease-in-out infinite;
-}
-
-.chibi-acc.acc-beret {
-  width: 48%;
-  top: -5%;
-  left: 26%;
-  animation: chibiIdleFloat 3s ease-in-out infinite;
-}
-
-.chibi-acc.acc-glasses {
-  width: 36%;
-  top: 24%;
-  left: 32%;
-}
-
-.chibi-acc.acc-monocle {
-  width: 28%;
-  top: 21%;
-  left: 44%;
-}
-
-.chibi-acc.acc-mortar-float {
-  width: 24%;
-  top: 12%;
-  right: 2%;
-  animation: floatPip 2.2s ease-in-out infinite;
-}
-
-.chibi-rig.mode-portrait .chibi-acc.acc-hat { width: 72%; top: -8%; left: 14%; }
-.chibi-rig.mode-portrait .chibi-acc.acc-glasses { width: 46%; top: 38%; left: 27%; }
-
-.chibi-emote-bubble {
-  position: absolute;
-  top: 6%;
-  right: 8%;
+  inset: 0;
   z-index: 5;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(250, 241, 248, 0.94);
-  border: 2px solid var(--gold);
-  display: grid;
-  place-items: center;
-  font-size: 1.05rem;
-  box-shadow: var(--shadow-gold);
-  animation: floatPip 2s ease-in-out infinite;
+  pointer-events: none;
+  overflow: hidden;
 }
 
-.thumb-chibi-swatch {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.swatch-gem,
-.thumb-emote-tag {
+.walk-dust-puff {
   position: absolute;
-  right: 4px;
-  bottom: 4px;
-  z-index: 6;
-  width: 24px;
-  height: 24px;
+  width: 16px;
+  height: 10px;
   border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-  display: grid;
-  place-items: center;
-  font-size: 0.78rem;
-  background: rgba(36, 17, 61, 0.88);
-  color: var(--gold);
+  transform: translate(-50%, -50%) scale(0.45);
+  background: radial-gradient(circle, rgba(255, 246, 224, 0.92) 0%, rgba(214, 182, 108, 0.52) 55%, transparent 100%);
+  animation: walkDustFade 0.46s ease-out forwards;
 }
 
-/* ---------- AAA 3-Column Sanctuary Character Creation (Reference-Inspired!) ---------- */
+@keyframes walkDustFade {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -40%) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -150%) scale(1.65);
+  }
+}
+
+.walk-target-ring {
+  position: absolute;
+  width: 44px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid #F6DD9C;
+  box-shadow: 0 0 14px rgba(214, 182, 108, 0.85), inset 0 0 10px rgba(214, 182, 108, 0.5);
+  transform: translate(-50%, -50%) scale(0.35);
+  animation: walkTargetPing 0.62s ease-out forwards;
+}
+
+@keyframes walkTargetPing {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  70% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.45);
+  }
+}
+
+.dpad-btn.is-pressed {
+  transform: scale(0.92);
+  background: var(--gold);
+  color: var(--deep-purple);
+  box-shadow: 0 0 14px rgba(214, 182, 108, 0.85);
+}
+
+/* ---------- Sanctuary Character Selection Screen (2-Kolom Bersih, Tanpa Kustomisasi Tambahan) ---------- */
 .screen-sanctuary {
   position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-x: hidden;
   color: var(--champagne);
 }
 
@@ -5640,7 +5609,7 @@ button:disabled {
   position: fixed;
   inset: 0;
   z-index: 1;
-  background: radial-gradient(circle at 50% 56%, transparent 22%, rgba(16, 10, 30, 0.62) 100%);
+  background: radial-gradient(circle at 60% 48%, transparent 18%, rgba(16, 10, 30, 0.68) 100%);
   pointer-events: none;
 }
 
@@ -5650,8 +5619,8 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 26px;
-  background: linear-gradient(to bottom, rgba(17, 13, 34, 0.84), transparent);
+  padding: 14px 28px;
+  background: linear-gradient(to bottom, rgba(17, 13, 34, 0.86), transparent);
 }
 
 .sanctuary-title-group {
@@ -5681,7 +5650,7 @@ button:disabled {
 
 .sanctuary-title-group small {
   color: var(--soft-lilac);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
 }
 
 .sanctuary-top-right {
@@ -5690,147 +5659,202 @@ button:disabled {
   gap: 10px;
 }
 
-.sanctuary-three-col {
-  position: relative;
-  z-index: 4;
-  flex: 1;
-  width: min(1360px, 96vw);
-  margin: 0 auto 20px;
-  display: grid;
-  grid-template-columns: 310px 1fr 310px;
-  gap: 20px;
-  align-items: center;
-}
-
 .sanctuary-panel {
-  background: linear-gradient(165deg, rgba(25, 22, 48, 0.86), rgba(36, 20, 58, 0.9));
+  background: linear-gradient(165deg, rgba(25, 22, 48, 0.88), rgba(36, 20, 58, 0.92));
   backdrop-filter: blur(12px);
   border: 2px solid rgba(214, 182, 108, 0.72);
   border-radius: 20px;
-  padding: 14px;
+  padding: 16px;
   box-shadow: 0 16px 38px rgba(10, 5, 22, 0.58), inset 0 0 18px rgba(214, 182, 108, 0.12);
 }
 
-.sanctuary-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid rgba(214, 182, 108, 0.35);
-  padding-bottom: 10px;
+/* Layout 2-Kolom Pemilihan Karakter */
+.sanctuary-two-col {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  width: min(1240px, 95vw);
+  margin: 4px auto 24px;
+  display: grid;
+  grid-template-columns: minmax(340px, 470px) 1fr;
+  gap: 28px;
+  align-items: center;
 }
 
-.sanctuary-tab {
-  flex: 1;
-  min-width: 60px;
+.sanctuary-roster-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gender-pill-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.gswitch-btn {
   background: rgba(250, 241, 248, 0.08);
   color: var(--soft-lilac);
-  border: 1px solid rgba(214, 197, 240, 0.25);
-  border-radius: 10px;
-  padding: 7px 6px;
-  font-size: 0.78rem;
+  border: 1.5px solid rgba(214, 182, 108, 0.35);
+  border-radius: 12px;
+  padding: 10px 8px;
   font-weight: 800;
+  font-size: 0.86rem;
+  transition: all 0.2s ease;
 }
 
-.sanctuary-tab.active {
+.gswitch-btn.active {
   background: linear-gradient(135deg, var(--orchid), var(--royal-purple));
   color: var(--gold);
   border-color: var(--gold);
+  box-shadow: 0 0 16px rgba(214, 182, 108, 0.45);
 }
 
-.sanctuary-grid {
+.hero-roster-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  max-height: 410px;
-  overflow-y: auto;
-  padding-right: 3px;
+  gap: 11px;
 }
 
-.sanctuary-opt-card {
+.hero-roster-card {
   position: relative;
-  background: linear-gradient(160deg, rgba(48, 38, 94, 0.72), rgba(29, 20, 52, 0.86));
-  border: 2px solid rgba(150, 115, 200, 0.45);
-  border-radius: 14px;
-  padding: 8px 6px 10px;
+  background: linear-gradient(165deg, rgba(48, 38, 94, 0.65), rgba(22, 16, 42, 0.86));
+  border: 2px solid rgba(150, 115, 200, 0.42);
+  border-radius: 16px;
+  padding: 26px 8px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   color: var(--champagne);
-  text-align: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.sanctuary-opt-card:hover {
+.hero-roster-card:hover {
+  transform: translateY(-2px);
   border-color: var(--gold);
 }
 
-.sanctuary-opt-card.is-selected {
+.hero-roster-card.is-selected {
   border-color: var(--gold);
-  background: linear-gradient(160deg, rgba(89, 52, 119, 0.88), rgba(48, 38, 94, 0.92));
-  box-shadow: 0 0 18px rgba(214, 182, 108, 0.65);
+  background: linear-gradient(165deg, rgba(96, 58, 128, 0.88), rgba(40, 22, 66, 0.94));
+  box-shadow: 0 0 22px rgba(214, 182, 108, 0.72);
 }
 
-.sanctuary-thumb {
-  width: 82px;
-  height: 82px;
-  border-radius: 12px;
-  background: radial-gradient(circle, rgba(250, 241, 248, 0.24), rgba(23, 21, 47, 0.6));
-  border: 1.5px solid rgba(214, 182, 108, 0.35);
-  overflow: hidden;
-  display: grid;
-  place-items: center;
+.hero-roster-card.is-locked .hero-roster-art img {
+  filter: brightness(0.76) saturate(0.84) drop-shadow(0 6px 10px rgba(10, 5, 20, 0.55));
 }
 
-.sanctuary-opt-name {
-  font-size: 0.76rem;
-  font-weight: 700;
+.hero-roster-card.is-locked.is-selected .hero-roster-art img {
+  filter: brightness(0.95) saturate(0.96) drop-shadow(0 8px 14px rgba(10, 5, 20, 0.55));
+}
+
+.hero-roster-art {
+  width: 100%;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.hero-roster-art img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(12, 6, 24, 0.52));
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.hero-roster-card:hover .hero-roster-art img {
+  transform: scale(1.05);
+}
+
+.hero-roster-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   line-height: 1.2;
 }
 
-.sanctuary-lock-pill {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  background: var(--gold);
-  color: var(--deep-purple);
-  font-size: 0.68rem;
-  font-weight: 900;
-  padding: 2px 6px;
-  border-radius: 99px;
-}
-
-.sanctuary-active-pill {
-  font-size: 0.68rem;
+.hero-roster-meta strong {
+  font-size: 0.88rem;
   font-weight: 800;
-  color: var(--gold);
+  color: #FFFDF7;
 }
 
-/* Center Pedestal Hero Stage */
+.hero-roster-meta small {
+  font-size: 0.72rem;
+  color: var(--soft-lilac);
+}
+
+/* Badge Harga Koin & Status Gratis/Terkunci yang Tegas */
+.roster-price-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 99px;
+  letter-spacing: 0.02em;
+  z-index: 3;
+}
+
+.roster-price-badge.badge-free {
+  background: rgba(46, 158, 118, 0.92);
+  color: #FFFFFF;
+  border: 1px solid #A4F0D1;
+}
+
+.roster-price-badge.badge-owned {
+  background: rgba(150, 115, 200, 0.92);
+  color: #FFFFFF;
+  border: 1px solid #EBC9E2;
+}
+
+.roster-price-badge.badge-locked {
+  background: linear-gradient(135deg, #F6DD9C, #D6B66C);
+  color: #24113D;
+  border: 1px solid #FFF5D9;
+  box-shadow: 0 2px 10px rgba(214, 182, 108, 0.45);
+}
+
+/* Kolom Kanan: Pedestal Terbuka + Panel Detail Karakter */
+.sanctuary-showcase-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
 .sanctuary-pedestal-stage {
   position: relative;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  min-height: 500px;
-  padding-bottom: 10px;
+  min-height: 350px;
+  padding-bottom: 6px;
 }
 
 .pedestal-magic-ring {
   position: absolute;
-  bottom: 76px;
+  bottom: 6px;
   width: 280px;
-  height: 76px;
+  height: 70px;
   border-radius: 50%;
-  border: 2.5px dashed rgba(214, 182, 108, 0.8);
+  border: 2.5px dashed rgba(214, 182, 108, 0.85);
   box-shadow: 0 0 34px rgba(214, 182, 108, 0.55), inset 0 0 26px rgba(193, 142, 190, 0.45);
   animation: ringPulse 4s ease-in-out infinite;
   pointer-events: none;
 }
 
 @keyframes ringPulse {
-  0%, 100% { transform: scale(0.96); opacity: 0.75; }
+  0%, 100% { transform: scale(0.96); opacity: 0.78; }
   50% { transform: scale(1.04); opacity: 1; }
 }
 
@@ -5842,74 +5866,205 @@ button:disabled {
   animation: floatPip 2.6s ease-in-out infinite;
   pointer-events: none;
 }
-.wisp-left { left: 16%; top: 38%; }
-.wisp-right { right: 16%; top: 30%; animation-delay: 1s; }
+.wisp-left { left: 16%; top: 32%; }
+.wisp-right { right: 16%; top: 24%; animation-delay: 1s; }
 
 .sanctuary-hero-figure {
   position: relative;
   z-index: 3;
-  height: 360px;
-  width: 290px;
+  height: 325px;
+  width: 280px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  margin-bottom: 10px;
+  background: transparent;
 }
 
-.sanctuary-pedestal-caption {
-  position: relative;
-  z-index: 4;
-  text-align: center;
-  background: rgba(17, 13, 34, 0.78);
-  backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(214, 182, 108, 0.5);
-  border-radius: 16px;
-  padding: 10px 18px;
-  max-width: 440px;
+.sanctuary-hero-figure.is-preview-locked .chibi-sprite-img {
+  filter: brightness(0.86) saturate(0.88) drop-shadow(0 12px 22px rgba(18, 9, 32, 0.6));
 }
 
-.pedestal-class-tag {
+.pedestal-lock-emblem {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  background: linear-gradient(135deg, rgba(36, 17, 61, 0.94), rgba(62, 32, 96, 0.94));
+  color: #F6DD9C;
+  border: 2px solid #F6DD9C;
+  border-radius: 99px;
+  padding: 5px 16px;
+  font-size: 0.84rem;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.sanctuary-hero-detail {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hero-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-detail-head h2 {
+  margin: 0;
   font-family: var(--font-display);
-  color: var(--gold);
-  font-weight: 800;
-  font-size: 0.94rem;
+  font-size: 1.45rem;
+  color: #FFFDF7;
+  line-height: 1.15;
 }
 
-.sanctuary-pedestal-caption p {
-  margin: 4px 0 0;
-  font-size: 0.82rem;
+.hero-detail-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.hero-status-pill {
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 5px 12px;
+  border-radius: 99px;
+}
+
+.hero-status-pill.is-free {
+  background: rgba(46, 158, 118, 0.24);
+  color: #8CF0C4;
+  border: 1.5px solid #49C79B;
+}
+
+.hero-status-pill.is-owned {
+  background: rgba(150, 115, 200, 0.28);
+  color: #F2D8FF;
+  border: 1.5px solid #C18EBE;
+}
+
+.hero-status-pill.is-locked {
+  background: rgba(214, 182, 108, 0.22);
+  color: #FFE49E;
+  border: 1.5px solid #F6DD9C;
+}
+
+.hero-detail-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
   color: var(--soft-lilac);
 }
 
-.pedestal-lock-warn {
-  margin-top: 5px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #FFD782;
-}
-
-.sanctuary-right-col {
+/* RPG Stat Bars */
+.hero-stats-box {
+  background: rgba(15, 11, 30, 0.56);
+  border: 1px solid rgba(214, 182, 108, 0.35);
+  border-radius: 13px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 7px;
 }
 
+.stat-bar-row {
+  display: grid;
+  grid-template-columns: 88px 1fr 28px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--soft-lilac);
+}
+
+.stat-bar-row em {
+  font-style: normal;
+  text-align: right;
+  color: #FFFDF7;
+  font-weight: 800;
+}
+
+.stat-track {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}
+
+.fill-magic { background: linear-gradient(90deg, #49A9A1, #7CE6F2); }
+.fill-mana  { background: linear-gradient(90deg, #9673C8, #EBC9E2); }
+.fill-def   { background: linear-gradient(90deg, #D6B66C, #F8DF9F); }
+.fill-spd   { background: linear-gradient(90deg, #2E9E76, #A4D9D1); }
+
+/* Tombol Aksi Sanctuary */
 .btn-sanctuary-confirm {
   width: 100%;
   background: linear-gradient(135deg, #F6DD9C 0%, #D6B66C 52%, #B98F44 100%);
   color: #24113D;
   border: 2.5px solid #FFF5D9;
   border-radius: 16px;
-  padding: 15px 22px;
+  padding: 14px 22px;
   font-family: var(--font-display);
-  font-size: 1.12rem;
+  font-size: 1.08rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   box-shadow: 0 10px 28px rgba(214, 182, 108, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.7);
 }
 
 .btn-sanctuary-confirm:hover:not(:disabled) {
   box-shadow: 0 14px 34px rgba(214, 182, 108, 0.82);
+}
+
+.btn-sanctuary-buy {
+  width: 100%;
+  background: linear-gradient(135deg, #3FC494 0%, #238C6A 100%);
+  color: #FFFFFF;
+  border: 2.5px solid #B7F7DF;
+  border-radius: 16px;
+  padding: 14px 22px;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 800;
+  box-shadow: 0 10px 26px rgba(46, 158, 118, 0.55);
+}
+
+.btn-sanctuary-locked {
+  width: 100%;
+  background: rgba(66, 52, 92, 0.72);
+  color: #D5C8E6;
+  border: 2px solid rgba(214, 182, 108, 0.42);
+  border-radius: 16px;
+  padding: 13px 18px;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: not-allowed;
+}
+
+.hero-locked-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hero-locked-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #FFE49E;
+  text-align: center;
 }
 
 /* Step 2 Identity Wrap */
@@ -5991,6 +6146,57 @@ button:disabled {
   font-size: 1.35rem;
 }
 
+/* ---------- Modal Koleksi & Toko Karakter Transparan ---------- */
+.wardrobe-hero-sub {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--orchid);
+  margin-bottom: 6px;
+}
+
+.roster-modal-grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.roster-modal-card {
+  padding: 10px 8px;
+  gap: 4px;
+  background: linear-gradient(165deg, rgba(250, 241, 248, 0.92), rgba(236, 224, 248, 0.95));
+}
+
+.roster-modal-card.is-locked .roster-modal-art img {
+  filter: brightness(0.82) saturate(0.85) drop-shadow(0 5px 8px rgba(36, 17, 61, 0.25));
+}
+
+.roster-modal-art {
+  width: 100%;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.roster-modal-art img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(36, 17, 61, 0.28));
+}
+
+.item-sublabel {
+  font-size: 0.72rem;
+  color: #6B5683;
+  font-weight: 600;
+}
+
+.item-tag.tag-buyable {
+  background: linear-gradient(135deg, #2E9E76, #1E7B5A);
+  color: #FFFFFF;
+}
+
 /* ---------- 60fps HTML5 Canvas Film Cinema Screen ---------- */
 .screen-film-cinema {
   position: relative;
@@ -6041,184 +6247,29 @@ button:disabled {
     0 0 60px rgba(89, 52, 119, 0.8);
 }
 
-/* Make Chibi Walking Actor Slightly Taller & Richer Inside Explorable Rooms */
+/* Ukuran & transisi halus karakter berjalan di dalam map ruangan/kerajaan */
 .actor-sprite-wrap {
   width: 104px;
   height: 148px;
+  filter: none;
+  transition: transform 0.14s ease-out;
 }
 
-@media (max-width: 1040px) {
-  .sanctuary-three-col,
+@media (max-width: 980px) {
+  .sanctuary-two-col,
   .sanctuary-identity-wrap {
     grid-template-columns: 1fr;
   }
-  .sanctuary-pedestal-stage {
+  .sanctuary-showcase-col {
     order: -1;
-    min-height: 360px;
+  }
+  .sanctuary-pedestal-stage {
+    min-height: 280px;
   }
   .sanctuary-hero-figure {
-    height: 270px;
+    height: 260px;
+  }
+  .roster-modal-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
-
-
-/* =====================================================================
-   10 HERO CLASSES MMORPG CHARACTER SELECTION GRID + STAT BARS
-   ===================================================================== */
-.chibi-rig.is-clean-portrait .chibi-sprite-img {
-  width: 100%;
-  height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: cover;
-  margin-top: 0;
-}
-
-.opt-port-thumb {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.opt-full-thumb {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
-.aura-orb-thumb,
-.acc-icon-thumb {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 1.5rem;
-  color: var(--champagne);
-  border: 2px solid var(--gold);
-  background: radial-gradient(circle, rgba(150, 115, 200, 0.45), rgba(33, 19, 47, 0.9));
-}
-
-.gender-pill-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-  margin-bottom: 12px;
-}
-
-.gswitch-btn {
-  background: rgba(250, 241, 248, 0.08);
-  color: var(--soft-lilac);
-  border: 1.5px solid rgba(214, 182, 108, 0.35);
-  border-radius: 11px;
-  padding: 8px 6px;
-  font-weight: 800;
-  font-size: 0.8rem;
-}
-
-.gswitch-btn.active {
-  background: linear-gradient(135deg, var(--orchid), var(--royal-purple));
-  color: var(--gold);
-  border-color: var(--gold);
-  box-shadow: 0 0 14px rgba(214, 182, 108, 0.4);
-}
-
-.hero-class-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
-  margin-bottom: 14px;
-}
-
-.hero-class-card {
-  background: linear-gradient(160deg, rgba(48, 38, 94, 0.72), rgba(24, 18, 44, 0.92));
-  border: 2px solid rgba(150, 115, 200, 0.42);
-  border-radius: 13px;
-  padding: 5px 5px 7px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  color: var(--champagne);
-}
-
-.hero-class-card:hover {
-  border-color: var(--gold);
-}
-
-.hero-class-card.is-selected {
-  border-color: var(--gold);
-  box-shadow: 0 0 18px rgba(214, 182, 108, 0.78);
-  background: linear-gradient(160deg, rgba(89, 52, 119, 0.9), rgba(36, 20, 58, 0.95));
-}
-
-.hero-card-port {
-  width: 100%;
-  aspect-ratio: 16 / 11;
-  border-radius: 9px;
-  overflow: hidden;
-  border: 1px solid rgba(214, 182, 108, 0.35);
-  background: rgba(23, 21, 47, 0.7);
-}
-
-.hero-card-port img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 22%;
-  display: block;
-}
-
-.hero-card-port.random-orb {
-  display: grid;
-  place-items: center;
-  font-size: 1.7rem;
-  background: radial-gradient(circle, rgba(214, 182, 108, 0.32), rgba(36, 17, 61, 0.88));
-}
-
-.hero-class-card span {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-
-/* RPG Stat Bars (Magic Power, Mana, Defense, Speed) */
-.hero-stats-box {
-  background: rgba(15, 11, 30, 0.56);
-  border: 1px solid rgba(214, 182, 108, 0.35);
-  border-radius: 13px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.stat-bar-row {
-  display: grid;
-  grid-template-columns: 82px 1fr;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--soft-lilac);
-}
-
-.stat-track {
-  height: 8px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.14);
-  overflow: hidden;
-}
-
-.stat-fill {
-  height: 100%;
-  border-radius: 99px;
-  transition: width 0.35s ease;
-}
-
-.fill-magic { background: linear-gradient(90deg, #49A9A1, #7CE6F2); }
-.fill-mana  { background: linear-gradient(90deg, #9673C8, #EBC9E2); }
-.fill-def   { background: linear-gradient(90deg, #D6B66C, #F8DF9F); }
-.fill-spd   { background: linear-gradient(90deg, #2E9E76, #A4D9D1); }
