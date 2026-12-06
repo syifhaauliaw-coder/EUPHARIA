@@ -5219,20 +5219,22 @@ button:disabled {
 }
 
 .crest-banner {
-  background: rgba(33, 19, 47, 0.88);
+  background: rgba(33, 19, 47, 0.9);
   backdrop-filter: blur(6px);
   border: 1.5px solid var(--gold);
   border-radius: var(--radius-pill);
-  padding: 4px 13px;
+  padding: 5px 15px;
   color: var(--champagne);
   display: flex;
   flex-direction: column;
-  line-height: 1.15;
+  align-items: center;
+  line-height: 1.2;
+  white-space: nowrap;
   box-shadow: var(--shadow-soft);
 }
 
-.crest-banner strong { font-size: 0.84rem; }
-.crest-banner small { font-size: 0.68rem; color: var(--gold); }
+.crest-banner strong { font-size: 0.82rem; letter-spacing: 0.05em; }
+.crest-banner small { font-size: 0.7rem; color: var(--gold); font-weight: 700; }
 
 /* Floating Kingdom Preview Medallion Overlay */
 .floating-kingdom-drawer {

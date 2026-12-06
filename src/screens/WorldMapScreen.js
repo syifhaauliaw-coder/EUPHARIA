@@ -67,8 +67,8 @@ export function renderWorldMapScreen(container, params = {}) {
                   <span class="crest-badge">${done ? '✓' : w.mvpUnlocked ? w.icon : '🔒'}</span>
                 </span>
                 <span class="crest-banner">
-                  <strong>${w.name}</strong>
-                  <small>${w.domain.split(' ')[0]}</small>
+                  <strong>${w.name.toUpperCase()}</strong>
+                  <small>${w.mapDomain}</small>
                 </span>
               </button>
             `;
@@ -86,8 +86,8 @@ export function renderWorldMapScreen(container, params = {}) {
                       <span class="status-pill ${isCompleted ? 'pill-done' : isUnlocked ? 'pill-open' : 'pill-locked'}">
                         ${isCompleted ? '✓ Cahaya Pulih' : isUnlocked ? '✦ Terbuka' : '🔒 Terkunci'}
                       </span>
-                      <h2>${selected.icon} ${selected.name}</h2>
-                      <small>${selected.domain}</small>
+                      <h2>${selected.icon} ${selected.name.toUpperCase()}</h2>
+                      <small>${selected.mapDomain}</small>
                     </div>
                   </div>
                   <div class="fkd-body">

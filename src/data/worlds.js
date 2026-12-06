@@ -5,6 +5,7 @@ export const WORLDS = [
     id: 'apothecaria',
     order: 1,
     name: 'Apothecaria',
+    mapDomain: 'Therapeutics',
     domain: 'Terapeutika (Therapeutics)',
     tagline: 'Where the art of healing restores life.',
     description:
@@ -64,6 +65,7 @@ export const WORLDS = [
     id: 'alchemora',
     order: 2,
     name: 'Alchemora',
+    mapDomain: 'Formulation',
     domain: 'Formulasi (Formulation)',
     tagline: 'Where science transforms ingredients into medicine.',
     description:
@@ -107,6 +109,7 @@ export const WORLDS = [
     id: 'biovale',
     order: 3,
     name: 'Biovale',
+    mapDomain: 'Life Sciences',
     domain: 'Ilmu Hayati (Life Sciences)',
     tagline: 'Where the mysteries of life unfold.',
     description:
@@ -125,6 +128,7 @@ export const WORLDS = [
     id: 'microterra',
     order: 4,
     name: 'Microterra',
+    mapDomain: 'Microorganisms',
     domain: 'Mikroorganisme (Microorganisms)',
     tagline: 'Where invisible life shapes the world.',
     description:
@@ -143,6 +147,7 @@ export const WORLDS = [
     id: 'veridica',
     order: 5,
     name: 'Veridica',
+    mapDomain: 'Pharmaceutical Quality',
     domain: 'Mutu Farmasi (Pharmaceutical Quality)',
     tagline: 'Where quality and precision protect every remedy.',
     description:
