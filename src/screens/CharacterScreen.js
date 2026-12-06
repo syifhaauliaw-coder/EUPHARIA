@@ -1,4 +1,4 @@
-// SCR-03: Kustomisasi Karakter dengan Ilustrasi Visual pada Setiap Opsi (Bagian B — 2 Gender, Live Preview, Bahasa Indonesia)
+// SCR-03: Kustomisasi Karakter Sanctuary — Layout 3-Kolom AAA RPG dengan Pedestal Rune Emas (Terinspirasi 3 Gambar Referensi!)
 import {
   CATALOG_ITEMS,
   CUSTOMIZATION_CATEGORIES,
@@ -15,7 +15,9 @@ export function renderCharacterScreen(container) {
   }
 
   let step = 'appearance';
-  let activeCategory = 'gender';
+  let leftTab = 'gender'; // 'gender' | 'outfit' | 'hairStyle' | 'hairColor'
+  let rightTab = 'expression'; // 'skinTone' | 'expression' | 'accessory'
+
   const savedApp = store.state.player.appearance || {};
   let draft = {
     ...DEFAULT_APPEARANCE,
@@ -24,6 +26,19 @@ export function renderCharacterScreen(container) {
   };
   let playerName = store.state.player.name || '';
   let nameError = '';
+
+  const LEFT_TABS = [
+    { id: 'gender', label: 'Karakter' },
+    { id: 'outfit', label: 'Busana' },
+    { id: 'hairStyle', label: 'Rambut' },
+    { id: 'hairColor', label: 'Warna' },
+  ];
+
+  const RIGHT_TABS = [
+    { id: 'expression', label: 'Ekspresi' },
+    { id: 'accessory', label: 'Aksesori' },
+    { id: 'skinTone', label: 'Kulit' },
+  ];
 
   function getLockedPreviewItems() {
     const locked = [];
@@ -44,111 +59,153 @@ export function renderCharacterScreen(container) {
     }
   }
 
+  function renderOptionGrid(catId) {
+    const items = CATALOG_ITEMS[catId] || [];
+    return items
+      .map((item) => {
+        const owned = store.isItemOwned(item.category, item.id);
+        const selected = draft[item.category] === item.id;
+        return `
+          <button class="sanctuary-opt-card ${selected ? 'is-selected' : ''} ${!owned ? 'is-locked' : ''}"
+                  data-cat="${item.category}"
+                  data-pick="${item.id}"
+                  title="${!owned ? 'Kumpulkan Koin Eupharia untuk membuka item ini' : item.label}">
+            <div class="sanctuary-thumb">
+              ${renderOptionThumbnailSVG(item.category, item.id, draft)}
+            </div>
+            <span class="sanctuary-opt-name">${item.label}</span>
+            ${
+              !owned
+                ? `<span class="sanctuary-lock-pill">🔒 ${item.price} 🪙</span>`
+                : selected
+                ? `<span class="sanctuary-active-pill">✦ Aktif</span>`
+                : ''
+            }
+          </button>
+        `;
+      })
+      .join('');
+  }
+
   function render() {
     const coins = store.state.player.coins;
     const lockedSelections = getLockedPreviewItems();
     const hasLockedPreview = lockedSelections.length > 0;
+    const outfitMeta = findCatalogItem('outfit', draft.outfit);
 
     if (step === 'appearance') {
-      const items = CATALOG_ITEMS[activeCategory] || [];
       container.innerHTML = `
-        <div class="screen-char">
-          <div class="env-full-bg" style="background-image:url('./assets/images/loc_apothecary.jpg')"></div>
-          <div class="env-full-scrim scrim-soft"></div>
+        <div class="screen-sanctuary">
+          <div class="sanctuary-bg" style="background-image:url('./assets/images/char_sanctuary_bg.jpg')"></div>
+          <div class="sanctuary-vignette"></div>
 
-          <div class="char-content-wrap">
-            <div class="char-header">
+          <!-- Partikel Kupu-Kupu & Cahaya Magis Sanctuary -->
+          <div class="ambient-particles particles-petals" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <!-- Top Header Bar -->
+          <header class="sanctuary-topbar">
+            <div class="sanctuary-title-group">
+              <button class="sanctuary-back-btn" id="btn-char-back" aria-label="Kembali">❮</button>
               <div>
-                <span class="char-brand">✦ EUPHARIA · WHERE PHARMACY MEETS PLAY</span>
-                <h2>RANCANG APPRENTICE-MU</h2>
+                <h1>Karakter Baru</h1>
+                <small>Kustomisasi Apprentice · Where Pharmacy Meets Play</small>
               </div>
-              <div class="char-step-pill">Tahap 1 / 2 · Penampilan</div>
             </div>
+            <div class="sanctuary-top-right">
+              <button class="btn-ghost-sm" id="btn-randomize">🎲 Acak Gaya</button>
+              <span class="hud-coins-pill">🪙 ${coins} Koin</span>
+            </div>
+          </header>
 
-            <div class="char-two-col">
-              <!-- Kiri: Live Preview di Lingkungan Fantasi -->
-              <div class="char-preview-col">
-                <div class="char-preview-card">
-                  <div class="preview-top-bar">
-                    <span class="preview-badge">PRATINJAU LANGSUNG</span>
-                    <span class="hud-coins-pill">🪙 ${coins} Koin</span>
-                  </div>
-                  <div class="char-avatar-stage" style="background-image:url('./assets/images/loc_apothecary.jpg')">
-                    <div class="char-stage-glow"></div>
-                    ${renderAvatarSVG(draft, 'full')}
-                  </div>
-                  ${
-                    hasLockedPreview
-                      ? `<div class="locked-preview-alert">
-                          🔒 Mempratinjau item terkunci (${lockedSelections.map((i) => i.label).join(', ')}).
-                          Kumpulkan Koin Eupharia dari misi untuk membukanya di Lemari Busana.
-                        </div>`
-                      : `<div class="preview-ready-note">✨ Penampilan siap digunakan untuk berpetualang!</div>`
-                  }
-                  <div class="preview-actions">
-                    <button class="btn-secondary" id="btn-randomize">🎲 Acak Gaya</button>
-                    <button class="${hasLockedPreview ? 'btn-disabled' : 'btn-gold'}"
-                            id="btn-next-step"
-                            ${hasLockedPreview ? 'disabled title="Pilih item gratis terlebih dahulu"' : ''}>
-                      Konfirmasi Tampilan ▸
-                    </button>
-                  </div>
-                </div>
+          <!-- 3-Column AAA Fantasy RPG Sanctuary Layout -->
+          <main class="sanctuary-three-col">
+            <!-- Panel Kiri: Karakter, Busana, Rambut, Warna -->
+            <section class="sanctuary-panel">
+              <div class="sanctuary-tabs">
+                ${LEFT_TABS.map(
+                  (t) =>
+                    `<button class="sanctuary-tab ${leftTab === t.id ? 'active' : ''}" data-ltab="${t.id}">${t.label}</button>`
+                ).join('')}
+              </div>
+              <div class="sanctuary-grid">
+                ${renderOptionGrid(leftTab)}
+              </div>
+            </section>
+
+            <!-- Tengah: Live Chibi Apprentice Berdiri di Atas Pedestal Rune Emas! -->
+            <section class="sanctuary-pedestal-stage">
+              <div class="pedestal-magic-ring" aria-hidden="true"></div>
+              <div class="pedestal-wisp wisp-left" aria-hidden="true">✦</div>
+              <div class="pedestal-wisp wisp-right" aria-hidden="true">✧</div>
+
+              <div class="sanctuary-hero-figure">
+                ${renderAvatarSVG(draft, 'full', 'idle')}
               </div>
 
-              <!-- Kanan: Tab Kategori & Kartu Ilustrasi Visual -->
-              <div class="char-options-col">
-                <div class="cat-tabs">
-                  ${CUSTOMIZATION_CATEGORIES.map(
-                    (c) => `
-                    <button class="cat-tab ${c.id === activeCategory ? 'active' : ''}" data-cat="${c.id}">
-                      ${c.icon} ${c.label}
-                    </button>
-                  `
+              <div class="sanctuary-pedestal-caption">
+                <div class="pedestal-class-tag">✦ ${draft.gender === 'masculine' ? 'Apprentice Laki-laki' : 'Apprentice Perempuan'} · ${outfitMeta?.label || ''}</div>
+                ${
+                  hasLockedPreview
+                    ? `<div class="pedestal-lock-warn">🔒 Item terkunci sedang dipratinjau (${lockedSelections.map((i) => i.label).join(', ')}). Pilih opsi gratis dulu!</div>`
+                    : `<p>Sesuaikan karakter, busana, ekspresi, dan aksesori magismu sebelum melangkah ke Eupharia.</p>`
+                }
+              </div>
+            </section>
+
+            <!-- Panel Kanan: Ekspresi, Aksesori, Warna Kulit + Tombol Emas -->
+            <section class="sanctuary-right-col">
+              <div class="sanctuary-panel">
+                <div class="sanctuary-tabs">
+                  ${RIGHT_TABS.map(
+                    (t) =>
+                      `<button class="sanctuary-tab ${rightTab === t.id ? 'active' : ''}" data-rtab="${t.id}">${t.label}</button>`
                   ).join('')}
                 </div>
-
-                <div class="char-options-grid ${activeCategory === 'gender' ? 'grid-two-wide' : ''}">
-                  ${items
-                    .map((item) => {
-                      const owned = store.isItemOwned(item.category, item.id);
-                      const selected = draft[item.category] === item.id;
-                      return `
-                        <button class="char-option-card ${selected ? 'is-selected' : ''} ${!owned ? 'is-locked' : ''}"
-                                data-pick="${item.id}"
-                                title="${!owned ? 'Buka dengan Koin Eupharia di Lemari Busana' : item.label}">
-                          <div class="option-thumb-wrap ${activeCategory === 'gender' ? 'thumb-large' : ''}">
-                            ${renderOptionThumbnailSVG(item.category, item.id, draft)}
-                          </div>
-                          <span class="option-label">${item.label}${item.sublabel ? ` <small>(${item.sublabel})</small>` : ''}</span>
-                          ${
-                            !owned
-                              ? `<span class="lock-price-badge">🔒 ${item.price} 🪙</span>`
-                              : `<span class="free-badge">${selected ? '✓ Dipilih' : 'Tersedia'}</span>`
-                          }
-                        </button>
-                      `;
-                    })
-                    .join('')}
+                <div class="sanctuary-grid">
+                  ${renderOptionGrid(rightTab)}
                 </div>
               </div>
-            </div>
-          </div>
+
+              <button class="${hasLockedPreview ? 'btn-disabled' : 'btn-sanctuary-confirm'}"
+                      id="btn-next-step"
+                      ${hasLockedPreview ? 'disabled' : ''}>
+                ✦ Simpan & Pilih ▸
+              </button>
+            </section>
+          </main>
         </div>
       `;
 
-      container.querySelectorAll('[data-cat]').forEach((btn) => {
+      container.querySelector('#btn-char-back')?.addEventListener('click', () => {
+        sound.click();
+        store.navigate('access');
+      });
+
+      container.querySelectorAll('[data-ltab]').forEach((btn) => {
         btn.addEventListener('click', () => {
           sound.click();
-          activeCategory = btn.getAttribute('data-cat');
+          leftTab = btn.getAttribute('data-ltab');
+          render();
+        });
+      });
+
+      container.querySelectorAll('[data-rtab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sound.click();
+          rightTab = btn.getAttribute('data-rtab');
           render();
         });
       });
 
       container.querySelectorAll('[data-pick]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          sound.click();
-          draft[activeCategory] = btn.getAttribute('data-pick');
+          sound.sparkle();
+          const cat = btn.getAttribute('data-cat');
+          const id = btn.getAttribute('data-pick');
+          draft[cat] = id;
           render();
         });
       });
@@ -166,48 +223,51 @@ export function renderCharacterScreen(container) {
         render();
       });
     } else {
+      // Tahap 2: Nama Pemain & ID Pemain di Atas Sanctuary Pedestal
       container.innerHTML = `
-        <div class="screen-char screen-identity">
-          <div class="env-full-bg" style="background-image:url('./assets/images/loc_apothecary.jpg')"></div>
-          <div class="env-full-scrim scrim-soft"></div>
+        <div class="screen-sanctuary">
+          <div class="sanctuary-bg" style="background-image:url('./assets/images/char_sanctuary_bg.jpg')"></div>
+          <div class="sanctuary-vignette"></div>
 
-          <div class="char-content-wrap">
-            <div class="char-header">
+          <header class="sanctuary-topbar">
+            <div class="sanctuary-title-group">
+              <button class="sanctuary-back-btn" id="btn-back-appearance" aria-label="Kembali">❮</button>
               <div>
-                <span class="char-brand">✦ EUPHARIA · IDENTITAS APPRENTICE</span>
-                <h2>NAMA PEMAIN & ID PEMAIN</h2>
+                <h1>Identitas Apprentice</h1>
+                <small>Berikan nama bagi petualangmu di dunia Eupharia</small>
               </div>
-              <div class="char-step-pill">Tahap 2 / 2 · Identitas</div>
+            </div>
+          </header>
+
+          <main class="sanctuary-identity-wrap">
+            <div class="sanctuary-id-hero">
+              <div class="pedestal-magic-ring" aria-hidden="true"></div>
+              <div class="sanctuary-hero-figure">${renderAvatarSVG(draft, 'full', 'idle')}</div>
             </div>
 
-            <div class="identity-card">
-              <div class="identity-avatar">${renderAvatarSVG(draft, 'full')}</div>
-              <form id="identity-form" class="identity-form">
-                <label>
-                  Nama Apprentice <small>(Maksimal 20 karakter, huruf & angka saja)</small>
-                  <input type="text"
-                         id="player-name-input"
-                         maxlength="20"
-                         value="${playerName}"
-                         placeholder="Contoh: SyifaFarmasi01"
-                         autocomplete="off"
-                         required />
-                </label>
-                <div class="char-counter" id="name-counter">${playerName.length} / 20 karakter</div>
-                ${nameError ? `<div class="form-error">${nameError}</div>` : ''}
+            <form id="identity-form" class="sanctuary-panel sanctuary-id-form">
+              <h2>Nama & ID Pemain</h2>
+              <label>
+                Nama Apprentice <small>(Maks. 20 karakter, huruf & angka)</small>
+                <input type="text"
+                       id="player-name-input"
+                       maxlength="20"
+                       value="${playerName}"
+                       placeholder="Contoh: SyifaFarmasi01"
+                       autocomplete="off"
+                       required />
+              </label>
+              <div class="char-counter-light" id="name-counter">${playerName.length} / 20 karakter</div>
+              ${nameError ? `<div class="form-error">${nameError}</div>` : ''}
 
-                <div class="player-id-card">
-                  <span class="pid-label">ID PEMAIN UNIK</span>
-                  <div class="pid-value">${store.state.player.id}</div>
-                </div>
+              <div class="sanctuary-pid-box">
+                <span>ID PEMAIN UNIK</span>
+                <strong>${store.state.player.id}</strong>
+              </div>
 
-                <div class="identity-actions">
-                  <button type="button" class="btn-secondary" id="btn-back-appearance">← Ubah Tampilan</button>
-                  <button type="submit" class="btn-gold btn-lg">Mulai Perjalanan ✦</button>
-                </div>
-              </form>
-            </div>
-          </div>
+              <button type="submit" class="btn-sanctuary-confirm">✦ Mulai Petualangan ▸</button>
+            </form>
+          </main>
         </div>
       `;
 

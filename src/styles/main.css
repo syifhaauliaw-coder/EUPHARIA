@@ -5381,3 +5381,612 @@ button:disabled {
   .floating-kingdom-drawer { right: 12px; left: 12px; width: auto; bottom: 12px; }
   .actor-sprite-wrap { width: 76px; height: 112px; }
 }
+
+
+/* =====================================================================
+   CHIBI ANIME CHARACTER ENGINE + SANCTUARY UI + 60FPS CINEMA FILM STYLES
+   ===================================================================== */
+
+/* ---------- Chibi Sprite Rig (Consistent Across All Screens) ---------- */
+.chibi-rig {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chibi-aura-glow {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--chibi-aura, #D6B66C) 0%, transparent 72%);
+  opacity: 0.32;
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+.chibi-sprite-img {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 10px 18px rgba(24, 12, 38, 0.45));
+  transition: filter 0.25s ease;
+}
+
+/* Portrait crop: focuses warmly on the adorable chibi head & shoulders */
+.chibi-rig.mode-portrait {
+  overflow: hidden;
+  align-items: flex-start;
+}
+
+.chibi-rig.mode-portrait .chibi-sprite-img {
+  width: 138%;
+  max-width: none;
+  max-height: none;
+  height: auto;
+  margin-top: -2%;
+}
+
+/* Outfit thumbnail crop: focuses on torso & ornate robe/tunic */
+.chibi-rig.mode-outfit-thumb {
+  overflow: hidden;
+  align-items: flex-start;
+}
+
+.chibi-rig.mode-outfit-thumb .chibi-sprite-img {
+  width: 148%;
+  max-width: none;
+  max-height: none;
+  height: auto;
+  margin-top: -54%;
+}
+
+/* Full & Sprite Idle Breathing + Walking Stride Bounce */
+.chibi-rig.mode-full.char-state-idle .chibi-sprite-img,
+.chibi-rig.mode-sprite.char-state-idle .chibi-sprite-img {
+  animation: chibiIdleFloat 3s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.chibi-rig.mode-sprite.char-state-walking .chibi-sprite-img {
+  animation: chibiWalkHop 0.34s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+@keyframes chibiIdleFloat {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-4px) scaleY(1.015); }
+}
+
+@keyframes chibiWalkHop {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-7px) rotate(3deg); }
+}
+
+/* Floating Chibi Accessories & Expression Emote Bubble */
+.chibi-acc {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(24, 12, 38, 0.55));
+}
+
+.chibi-acc.acc-hat {
+  width: 58%;
+  top: -11%;
+  left: 21%;
+  animation: chibiIdleFloat 3s ease-in-out infinite;
+}
+
+.chibi-acc.acc-beret {
+  width: 48%;
+  top: -5%;
+  left: 26%;
+  animation: chibiIdleFloat 3s ease-in-out infinite;
+}
+
+.chibi-acc.acc-glasses {
+  width: 36%;
+  top: 24%;
+  left: 32%;
+}
+
+.chibi-acc.acc-monocle {
+  width: 28%;
+  top: 21%;
+  left: 44%;
+}
+
+.chibi-acc.acc-mortar-float {
+  width: 24%;
+  top: 12%;
+  right: 2%;
+  animation: floatPip 2.2s ease-in-out infinite;
+}
+
+.chibi-rig.mode-portrait .chibi-acc.acc-hat { width: 72%; top: -8%; left: 14%; }
+.chibi-rig.mode-portrait .chibi-acc.acc-glasses { width: 46%; top: 38%; left: 27%; }
+
+.chibi-emote-bubble {
+  position: absolute;
+  top: 6%;
+  right: 8%;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(250, 241, 248, 0.94);
+  border: 2px solid var(--gold);
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  box-shadow: var(--shadow-gold);
+  animation: floatPip 2s ease-in-out infinite;
+}
+
+.thumb-chibi-swatch {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.swatch-gem,
+.thumb-emote-tag {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 6;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  background: rgba(36, 17, 61, 0.88);
+  color: var(--gold);
+}
+
+/* ---------- AAA 3-Column Sanctuary Character Creation (Reference-Inspired!) ---------- */
+.screen-sanctuary {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--champagne);
+}
+
+.sanctuary-bg {
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+}
+
+.sanctuary-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 56%, transparent 22%, rgba(16, 10, 30, 0.62) 100%);
+  pointer-events: none;
+}
+
+.sanctuary-topbar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 26px;
+  background: linear-gradient(to bottom, rgba(17, 13, 34, 0.84), transparent);
+}
+
+.sanctuary-title-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sanctuary-back-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(33, 24, 58, 0.85);
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.sanctuary-title-group h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  color: var(--champagne);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+}
+
+.sanctuary-title-group small {
+  color: var(--soft-lilac);
+  font-size: 0.8rem;
+}
+
+.sanctuary-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sanctuary-three-col {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  width: min(1360px, 96vw);
+  margin: 0 auto 20px;
+  display: grid;
+  grid-template-columns: 310px 1fr 310px;
+  gap: 20px;
+  align-items: center;
+}
+
+.sanctuary-panel {
+  background: linear-gradient(165deg, rgba(25, 22, 48, 0.86), rgba(36, 20, 58, 0.9));
+  backdrop-filter: blur(12px);
+  border: 2px solid rgba(214, 182, 108, 0.72);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 16px 38px rgba(10, 5, 22, 0.58), inset 0 0 18px rgba(214, 182, 108, 0.12);
+}
+
+.sanctuary-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(214, 182, 108, 0.35);
+  padding-bottom: 10px;
+}
+
+.sanctuary-tab {
+  flex: 1;
+  min-width: 60px;
+  background: rgba(250, 241, 248, 0.08);
+  color: var(--soft-lilac);
+  border: 1px solid rgba(214, 197, 240, 0.25);
+  border-radius: 10px;
+  padding: 7px 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.sanctuary-tab.active {
+  background: linear-gradient(135deg, var(--orchid), var(--royal-purple));
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.sanctuary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.sanctuary-opt-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(48, 38, 94, 0.72), rgba(29, 20, 52, 0.86));
+  border: 2px solid rgba(150, 115, 200, 0.45);
+  border-radius: 14px;
+  padding: 8px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--champagne);
+  text-align: center;
+}
+
+.sanctuary-opt-card:hover {
+  border-color: var(--gold);
+}
+
+.sanctuary-opt-card.is-selected {
+  border-color: var(--gold);
+  background: linear-gradient(160deg, rgba(89, 52, 119, 0.88), rgba(48, 38, 94, 0.92));
+  box-shadow: 0 0 18px rgba(214, 182, 108, 0.65);
+}
+
+.sanctuary-thumb {
+  width: 82px;
+  height: 82px;
+  border-radius: 12px;
+  background: radial-gradient(circle, rgba(250, 241, 248, 0.24), rgba(23, 21, 47, 0.6));
+  border: 1.5px solid rgba(214, 182, 108, 0.35);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.sanctuary-opt-name {
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sanctuary-lock-pill {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--gold);
+  color: var(--deep-purple);
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 99px;
+}
+
+.sanctuary-active-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+/* Center Pedestal Hero Stage */
+.sanctuary-pedestal-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 500px;
+  padding-bottom: 10px;
+}
+
+.pedestal-magic-ring {
+  position: absolute;
+  bottom: 76px;
+  width: 280px;
+  height: 76px;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(214, 182, 108, 0.8);
+  box-shadow: 0 0 34px rgba(214, 182, 108, 0.55), inset 0 0 26px rgba(193, 142, 190, 0.45);
+  animation: ringPulse 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ringPulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.75; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
+.pedestal-wisp {
+  position: absolute;
+  color: var(--gold);
+  font-size: 1.6rem;
+  text-shadow: 0 0 18px var(--gold), 0 0 28px #C18EBE;
+  animation: floatPip 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.wisp-left { left: 16%; top: 38%; }
+.wisp-right { right: 16%; top: 30%; animation-delay: 1s; }
+
+.sanctuary-hero-figure {
+  position: relative;
+  z-index: 3;
+  height: 360px;
+  width: 290px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.sanctuary-pedestal-caption {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  background: rgba(17, 13, 34, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(214, 182, 108, 0.5);
+  border-radius: 16px;
+  padding: 10px 18px;
+  max-width: 440px;
+}
+
+.pedestal-class-tag {
+  font-family: var(--font-display);
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 0.94rem;
+}
+
+.sanctuary-pedestal-caption p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--soft-lilac);
+}
+
+.pedestal-lock-warn {
+  margin-top: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #FFD782;
+}
+
+.sanctuary-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.btn-sanctuary-confirm {
+  width: 100%;
+  background: linear-gradient(135deg, #F6DD9C 0%, #D6B66C 52%, #B98F44 100%);
+  color: #24113D;
+  border: 2.5px solid #FFF5D9;
+  border-radius: 16px;
+  padding: 15px 22px;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 10px 28px rgba(214, 182, 108, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.7);
+}
+
+.btn-sanctuary-confirm:hover:not(:disabled) {
+  box-shadow: 0 14px 34px rgba(214, 182, 108, 0.82);
+}
+
+/* Step 2 Identity Wrap */
+.sanctuary-identity-wrap {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  width: min(880px, 94vw);
+  margin: 0 auto 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.sanctuary-id-hero {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.sanctuary-id-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+}
+
+.sanctuary-id-form h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--gold);
+}
+
+.sanctuary-id-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.sanctuary-id-form input {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--gold);
+  background: rgba(250, 241, 248, 0.96);
+  color: var(--deep-purple);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.char-counter-light {
+  text-align: right;
+  font-size: 0.78rem;
+  color: var(--soft-lilac);
+  margin-top: -8px;
+}
+
+.sanctuary-pid-box {
+  background: rgba(250, 241, 248, 0.1);
+  border: 1.5px solid var(--gold);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sanctuary-pid-box span {
+  font-size: 0.72rem;
+  color: var(--gold);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.sanctuary-pid-box strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+/* ---------- 60fps HTML5 Canvas Film Cinema Screen ---------- */
+.screen-film-cinema {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #0d0518;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cinema-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.cinema-title-overlay {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px;
+  pointer-events: none;
+}
+
+.cinema-title-overlay .cinema-cta-wrap {
+  pointer-events: auto;
+  margin-top: 16px;
+}
+
+.cinema-title.is-grand-reveal {
+  font-size: clamp(2.8rem, 7.5vw, 5.2rem);
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 34px rgba(214, 182, 108, 0.95), 0 6px 26px rgba(33, 19, 47, 0.9);
+}
+
+/* Make Chibi Walking Actor Slightly Taller & Richer Inside Explorable Rooms */
+.actor-sprite-wrap {
+  width: 104px;
+  height: 148px;
+}
+
+@media (max-width: 1040px) {
+  .sanctuary-three-col,
+  .sanctuary-identity-wrap {
+    grid-template-columns: 1fr;
+  }
+  .sanctuary-pedestal-stage {
+    order: -1;
+    min-height: 360px;
+  }
+  .sanctuary-hero-figure {
+    height: 270px;
+  }
+}

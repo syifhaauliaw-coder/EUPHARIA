@@ -1,55 +1,31 @@
-// SCR-04: Film Pembuka Sinematik Mengalir Alami — TANPA "Scene 1 / Scene 2", Transisi Crossfade & Musik (Bagian C)
-import { INTRO_BEATS, INTRO_TOTAL_SECONDS } from '../data/introScript.js';
+// SCR-04: Opening Cinematic Film Animasi 60fps (Canvas + Parallax + 3D Pharmacrystal + Musik Orkestral)
+import { CinematicFilmEngine } from '../engine/cinematicEngine.js';
 import { store } from '../state/store.js';
 import { sound } from '../state/sound.js';
 
 export function renderOpeningIntroScreen(container) {
-  let elapsed = 0;
-  let lastBeatId = null;
   let paused = false;
-  let finished = false;
-  let intervalId = null;
-  let activeBgSlot = 0;
 
   container.innerHTML = `
-    <div class="screen-intro-cinema" id="cinema-root">
-      <!-- Dual-layer crossfade background for seamless movie transitions -->
-      <div class="cinema-bg-layer is-visible" id="cinema-bg-0"></div>
-      <div class="cinema-bg-layer" id="cinema-bg-1"></div>
-      <div class="cinema-atmo-layer" id="cinema-atmo"></div>
+    <div class="screen-film-cinema">
+      <canvas id="cinema-canvas" class="cinema-canvas"></canvas>
 
-      <!-- Magical floating light motes & 5-kingdom convergence beams -->
-      <div class="cinema-motes" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
-      <div class="cinema-beams" id="cinema-beams" aria-hidden="true">
-        <i style="--beam-col:#49A9A1; --rot:-55deg"></i>
-        <i style="--beam-col:#2E9E76; --rot:-25deg"></i>
-        <i style="--beam-col:#7BA87E; --rot:0deg"></i>
-        <i style="--beam-col:#3CB8C8; --rot:25deg"></i>
-        <i style="--beam-col:#DCE6F5; --rot:55deg"></i>
-      </div>
-
-      <!-- Subtle film-style controls in corner (NO Scene 1/2 labels!) -->
+      <!-- Subtle corner controls (NO Scene 1 / Scene 2 labels!) -->
       <div class="cinema-controls-top">
         <button class="cinema-btn" id="btn-cinema-pause">⏸ Jeda</button>
         <button class="cinema-btn" id="btn-cinema-skip">Lewati ⏭</button>
       </div>
 
-      <!-- Center visual focal crystal & cinematic title -->
-      <div class="cinema-focal">
-        <div class="pharmacrystal-orb" id="cinema-crystal">
-          <div class="crystal-facet"></div>
-        </div>
+      <!-- Floating Film Title & Final CTA Overlay -->
+      <div class="cinema-title-overlay" id="cinema-title-overlay">
         <h1 class="cinema-title" id="cinema-title"></h1>
         <div class="cinema-subtitle-tag" id="cinema-subtag"></div>
         <div class="cinema-cta-wrap" id="cinema-cta" style="display:none;">
-          <button class="btn-gold btn-xl" id="btn-begin-journey">✦ Mulai Perjalananmu ▸</button>
+          <button class="btn-sanctuary-confirm" id="btn-begin-journey">✦ Mulai Petualanganmu ▸</button>
         </div>
       </div>
 
-      <!-- Subtle cinema letterbox bottom narrative & thin progress hairline -->
+      <!-- Subtle Cinema Subtitle & Thin Hairline -->
       <div class="cinema-bottom">
         <p class="cinema-caption" id="cinema-caption"></p>
         <div class="cinema-hairline">
@@ -59,11 +35,7 @@ export function renderOpeningIntroScreen(container) {
     </div>
   `;
 
-  const bg0 = container.querySelector('#cinema-bg-0');
-  const bg1 = container.querySelector('#cinema-bg-1');
-  const atmoEl = container.querySelector('#cinema-atmo');
-  const beamsEl = container.querySelector('#cinema-beams');
-  const crystalEl = container.querySelector('#cinema-crystal');
+  const canvas = container.querySelector('#cinema-canvas');
   const titleEl = container.querySelector('#cinema-title');
   const subtagEl = container.querySelector('#cinema-subtag');
   const captionEl = container.querySelector('#cinema-caption');
@@ -71,50 +43,46 @@ export function renderOpeningIntroScreen(container) {
   const progEl = container.querySelector('#cinema-progress');
   const pauseBtn = container.querySelector('#btn-cinema-pause');
 
-  sound.startAmbient();
+  sound.startAmbient('cinema');
 
-  function transitionToBeat(beat) {
-    if (!beat || beat.id === lastBeatId) return;
-    lastBeatId = beat.id;
+  const engine = new CinematicFilmEngine(canvas, store.state?.player?.appearance, {
+    onActChange: (act) => {
+      titleEl.textContent = act.title || '';
+      titleEl.className = `cinema-title ${act.id === 'reveal' ? 'is-grand-reveal' : ''} ${act.title ? 'cinema-fade-in' : ''}`;
+      subtagEl.textContent = act.subtitle || '';
+      subtagEl.style.display = act.subtitle ? 'block' : 'none';
+      captionEl.textContent = act.caption || '';
+      captionEl.style.opacity = act.caption ? '1' : '0';
 
-    // Crossfade between bg0 and bg1 with smooth Ken Burns camera motion
-    const nextSlot = activeBgSlot === 0 ? 1 : 0;
-    const incoming = nextSlot === 0 ? bg0 : bg1;
-    const outgoing = activeBgSlot === 0 ? bg1 : bg0;
-    incoming.style.backgroundImage = `url('${beat.bg}')`;
-    incoming.className = `cinema-bg-layer ${beat.camera} is-visible`;
-    outgoing.classList.remove('is-visible');
-    activeBgSlot = nextSlot;
+      // Synchronized cinematic SFX per act!
+      if (act.id === 'imbalance') {
+        sound.error();
+      } else if (act.id === 'convergence') {
+        sound.sparkle();
+      } else if (act.id === 'reveal') {
+        sound.fanfare();
+        ctaEl.style.display = 'flex';
+      } else if (act.crystal === 'pip-flight') {
+        sound.door();
+      }
 
-    atmoEl.className = `cinema-atmo-layer ${beat.atmosphere}`;
-    crystalEl.className = `pharmacrystal-orb state-${beat.crystalState}`;
-    crystalEl.style.setProperty('--orb-accent', beat.accent);
-    beamsEl.classList.toggle('is-active', beat.crystalState === 'awakening' || beat.crystalState === 'radiant');
-
-    titleEl.textContent = beat.title || '';
-    titleEl.classList.remove('cinema-fade-in');
-    void titleEl.offsetWidth;
-    if (beat.title) titleEl.classList.add('cinema-fade-in');
-
-    subtagEl.textContent = beat.subtitle || '';
-    subtagEl.style.display = beat.subtitle ? 'block' : 'none';
-
-    captionEl.textContent = beat.caption || '';
-    captionEl.style.opacity = beat.caption ? '1' : '0';
-
-    if (beat.caption) {
-      const voEnabled = store.state?.settings?.voiceOverEnabled ?? true;
-      sound.speak(beat.caption, voEnabled);
-    }
-
-    if (beat.id === 'reveal') {
-      sound.fanfare();
+      if (act.caption) {
+        const voEnabled = store.state?.settings?.voiceOverEnabled ?? true;
+        sound.speak(act.caption, voEnabled);
+      }
+    },
+    onProgress: (ratio) => {
+      if (progEl) progEl.style.width = `${Math.min(100, ratio * 100).toFixed(2)}%`;
+    },
+    onFinish: () => {
       ctaEl.style.display = 'flex';
-    }
-  }
+    },
+  });
+
+  engine.start();
 
   function finishIntro() {
-    clearInterval(intervalId);
+    engine.destroy();
     sound.stopSpeech();
     sound.stopAmbient();
     store.markIntroSeen();
@@ -122,35 +90,16 @@ export function renderOpeningIntroScreen(container) {
     store.navigate('hub');
   }
 
-  function tick() {
-    if (paused || finished) return;
-    elapsed += 0.25;
-    if (elapsed >= INTRO_TOTAL_SECONDS) {
-      elapsed = INTRO_TOTAL_SECONDS;
-      finished = true;
-      ctaEl.style.display = 'flex';
-      clearInterval(intervalId);
-    }
-    progEl.style.width = `${(elapsed / INTRO_TOTAL_SECONDS) * 100}%`;
-
-    const beat =
-      INTRO_BEATS.find((b) => elapsed >= b.start && elapsed < b.end) ||
-      INTRO_BEATS[INTRO_BEATS.length - 1];
-    transitionToBeat(beat);
-  }
-
-  transitionToBeat(INTRO_BEATS[0]);
-  intervalId = setInterval(tick, 250);
-
   pauseBtn?.addEventListener('click', () => {
     sound.click();
     paused = !paused;
+    engine.setPaused(paused);
     pauseBtn.textContent = paused ? '▶ Lanjut' : '⏸ Jeda';
     if (paused) {
       sound.stopSpeech();
       sound.stopAmbient();
     } else {
-      sound.startAmbient();
+      sound.startAmbient('cinema');
     }
   });
 
@@ -164,7 +113,7 @@ export function renderOpeningIntroScreen(container) {
   });
 
   return () => {
-    clearInterval(intervalId);
+    engine.destroy();
     sound.stopSpeech();
     sound.stopAmbient();
   };
